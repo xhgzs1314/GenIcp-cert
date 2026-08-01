@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICP备案证书生成器</title>
+  <script src="ui.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Trajan Pro';
+      src: url('font/trajanpro/TrajanPro-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'Trajan Pro';
+      src: url('font/trajanpro/TrajanPro-Bold.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'HYDaSongJ';
+      src: url('font/hanyi/HYDaSongJ-2.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    .fld {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #2b3a52;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .fld:focus {
+      border-color: #b08d3a;
+      box-shadow: 0 0 0 3px rgba(176, 141, 58, .16);
+    }
+
+    .fld.warn {
+      border-color: #a1543a;
+    }
+
+    .lbl {
+      display: block;
+      font-size: 12px;
+      letter-spacing: .04em;
+      color: #93a3b8;
+      margin-bottom: 5px;
+    }
+
+    .preview-shell {
+      background: radial-gradient(circle at 30% 20%, #16233a 0%, #0b1220 70%);
+    }
+
+    #certificate {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .beian-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .beian-loader.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .beian-loader .ring {
+      position: relative;
+      width: 48px;
+      height: 48px;
+    }
+
+    .beian-loader .ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .beian-loader .ring .track {
+      fill: none;
+      stroke: rgba(178, 145, 58, 0.12);
+      stroke-width: 2.5;
+    }
+
+    .beian-loader .ring .spin {
+      fill: none;
+      stroke: #b2913a;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 113;
+      stroke-dashoffset: 0;
+      animation: dash 1.2s ease-in-out infinite;
+    }
+
+    @keyframes dash {
+      0% {
+        stroke-dashoffset: 113;
+      }
+
+      50% {
+        stroke-dashoffset: 28;
+      }
+
+      100% {
+        stroke-dashoffset: 113;
+      }
+    }
+    .beian-loader .ring-alt {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(178, 145, 58, 0.15);
+      border-top-color: #b2913a;
+      border-right-color: #b2913a;
+      animation: spin 0.8s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .beian-loader .label {
+      color: #b2913a;
+      font-size: 13px;
+      letter-spacing: 5px;
+      font-family: 'Trajan Pro', 'Times New Roman', serif;
+      opacity: 0.65;
+      animation: breathe 2s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 0.85;
+      }
+    }
+    .beian-loader .progress-track {
+      width: 140px;
+      height: 1.5px;
+      background: rgba(178, 145, 58, 0.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .beian-loader .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b2913a, #d4b86a, #b2913a);
+      border-radius: 2px;
+      transition: width 0.2s ease;
+    }
+
+    body.loading-active {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<div id="loader" class="beian-loader" role="status" aria-live="polite">
+  <div class="ring-alt"></div>
+  <span class="label">证书生成中</span>
+  <div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</div>
+
+<body class="bg-slate-950 text-slate-200 min-h-screen">
+  <div class="max-w-[1600px] mx-auto px-6 py-7">
+    <header class="mb-6 flex items-end justify-between flex-wrap gap-3">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-wide text-slate-100">ICP备案证书生成</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          仅作纪念意义展示！备案信息一律以 beian.miit.gov.cn 公示为准
+        </p>
+      </div>
+      <button id="btnExport"
+        class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold text-sm px-4 py-2 rounded transition-colors">
+        导出(PNG)
+      </button>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-[380px_1fr] gap-6 items-start">
+      <section class="bg-slate-900 border border-slate-800 rounded-lg p-5">
+        <div class="grid grid-cols-1 gap-3.5">
+          <div>
+            <label class="lbl" for="icp">ICP备案号 <span class="text-amber-500/80"></span></label>
+            <input id="icp" class="fld" value="京ICP备20260801号-1">
+            <p id="icpHint" class="text-[11px] text-slate-500 mt-1.5"></p>
+          </div>
+          <div>
+            <label class="lbl" for="owner">主办单位名称</label>
+            <input id="owner" class="fld" value="烽火棋工作室">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl" for="ownerType">主办单位性质</label>
+              <select id="ownerType" class="fld">
+                <option>企业</option>
+                <option>个人</option>
+                <option>事业单位</option>
+                <option>社会团体</option>
+                <option>民办非企业单位</option>
+                <option>其他组织</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="auditDate">审核通过日期</label>
+              <input id="auditDate" type="date" class="fld" value="2026-08-01">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl" for="websiteName">网站名称</label>
+              <input id="websiteName" class="fld" value="烽火棋">
+            </div>
+            <div>
+              <label class="lbl" for="domain">网站域名</label>
+              <input id="domain" class="fld" value="fenghuo-chess.com">
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="homepage">网站首页网址</label>
+            <input id="homepage" class="fld" value="https://www.fenghuo-chess.com">
+          </div>
+          <div>
+            <label class="lbl" for="serviceContent">服务内容（MAX: 3 lines）</label>
+            <textarea id="serviceContent" rows="2" class="fld resize-none">在线棋类对战与赛事信息展示</textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl" for="issuer">徽章弧排字</label>
+              <input id="issuer" class="fld" value="网站备案信息中心" maxlength="14">
+            </div>
+            <div>
+              <label class="lbl" for="issueDate">制表日期</label>
+              <input id="issueDate" type="date" class="fld" value="2026-08-01">
+            </div>
+          </div>
+        </div>
+        <button id="btnGenerate"
+          class="w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold text-sm py-2.5 rounded transition-colors mt-2">
+          ✦ 生成证书
+        </button>
+        <p class="text-[11px] text-slate-500 mt-2 text-center">
+          修改信息后点击按钮刷新证书预览
+        </p>
+      </section>
+
+      <section class="preview-shell border border-slate-800 rounded-lg p-6 overflow-auto">
+        <canvas id="certificate" class="rounded"></canvas>
+      </section>
+    </div>
+  </div>
+  <script>
+    const loader = (function () {
+      const el = document.getElementById('loader');
+      const progressBar = document.getElementById('progressBar');
+      const labelEl = el.querySelector('.label');
+      let active = false;
+      let progressTimer = null;
+      let currentProgress = 0;
+      if (!el) {
+        return {
+          show: () => { },
+          hide: () => { },
+          progress: () => { },
+          text: () => { },
+          isActive: () => false
+        };
+      }
+
+      function show(text) {
+        if (active) return;
+        active = true;
+        currentProgress = 0;
+        if (progressBar) progressBar.style.width = '0%';
+        if (text) labelEl.textContent = text;
+        el.classList.add('active');
+        document.body.classList.add('loading-active');
+        clearInterval(progressTimer);
+        progressTimer = setInterval(() => {
+          if (!active) {
+            clearInterval(progressTimer);
+            return;
+          }
+          const increment = Math.max(0.5, 15 - currentProgress / 10);
+          const next = Math.min(92, currentProgress + increment + Math.random() * 3);
+          currentProgress = next;
+          if (progressBar) progressBar.style.width = next + '%';
+        }, 180);
+      }
+
+      function hide() {
+        if (!active) return;
+        active = false;
+        if (progressBar) progressBar.style.width = '100%';
+        clearInterval(progressTimer);
+        setTimeout(() => {
+          el.classList.remove('active');
+          document.body.classList.remove('loading-active');
+          if (progressBar) progressBar.style.width = '0%';
+          currentProgress = 0;
+        }, 350);
+      }
+
+      function progress(value) {
+        const p = Math.min(100, Math.max(0, value));
+        currentProgress = p;
+        if (progressBar) progressBar.style.width = p + '%';
+      }
+
+      function text(value) {
+        if (labelEl) labelEl.textContent = value;
+      }
+
+      function isActive() {
+        return active;
+      }
+
+      return { show, hide, progress, text, isActive };
+    })();
+    window.loader = loader;
+  </script>
+  <script src="certificate.js"></script>
+  <script>
+    const canvas = document.getElementById('certificate');
+    const previewScale = Math.min(2, window.devicePixelRatio || 1);
+    const ICP_RE = /^(京|津|沪|渝|冀|晋|蒙|辽|吉|黑|苏|浙|皖|闽|赣|鲁|豫|鄂|湘|粤|桂|琼|川|蜀|贵|黔|云|滇|藏|陕|甘|青|宁|新)ICP备\d{8,11}号(-\d{1,3})?$/;
+
+    function collect() {
+      const d = {};
+      for (const k of FIELD_KEYS) d[k] = document.getElementById(k).value.trim();
+      return d;
+    }
+
+    function checkIcp() {
+      const el = document.getElementById('icp');
+      const hint = document.getElementById('icpHint');
+      const v = el.value.trim();
+      const ok = ICP_RE.test(v);
+      el.classList.toggle('warn', v !== '' && !ok);
+      hint.textContent = !v ? '' : ok ? '' : '格式不符：应为「省份简称 + ICP备 + 8~11位数字 + 号」，可带 -1 网站序号';
+      hint.className = 'text-[11px] mt-1.5 ' + (ok ? 'text-slate-500' : 'text-amber-600/90');
+    }
+    function draw(relief) {
+      checkIcp();
+      renderCertificate(canvas, collect(), previewScale, { relief: !!relief });
+    }
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      loader.show('证书生成中');
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          draw(true);
+          loader.hide();
+        }, 300);
+      });
+    });
+    document.getElementById('btnExport').onclick = () => exportPNG(collect());
+    function fontsReady() {
+      if (!document.fonts || !document.fonts.load) return Promise.resolve();
+      return Promise.all([
+        document.fonts.load('400 46px "Trajan Pro"'),
+        document.fonts.load('700 46px "Trajan Pro"'),
+        document.fonts.load('400 46px "HYDaSongJ"'),
+      ]).then(() => document.fonts.ready);
+    }
+    fontsReady().then(() => draw(true));
+  </script>
+</body>
+
+</html>
