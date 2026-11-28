@@ -7,14 +7,38 @@ function font(weight, size, family) {
 }
 
 /* ---------- 调色 ---------- */
-const INK = '#16263c';
-const INK_SOFT = '#4a5c78';
-const LINE = '#2b4164';
-const GOLD = '#b2913a';
-const GOLD_DEEP = '#6d5313';
-const RED = '#8f2a24';
-const PAPER_A = '#fefdf9';
-const PAPER_B = '#f3efe3';
+const PALETTES = {
+  heritage: {
+    ink: '#172b3d', soft: '#536779', line: '#31536b',
+    gold: '#b48b3c', deep: '#73531e', red: '#9b352c',
+    paperA: '#fbf8ef', paperB: '#eee6d4'
+  },
+  verdant: {
+    ink: '#18372f', soft: '#567068', line: '#376257',
+    gold: '#b18b46', deep: '#6d5125', red: '#984238',
+    paperA: '#faf8ed', paperB: '#e9e5d2'
+  },
+  aubergine: {
+    ink: '#3b292d', soft: '#756169', line: '#70515b',
+    gold: '#b78a43', deep: '#704b24', red: '#a13731',
+    paperA: '#fcf7ed', paperB: '#efe2d3'
+  }
+};
+let INK = PALETTES.heritage.ink;
+let INK_SOFT = PALETTES.heritage.soft;
+let LINE = PALETTES.heritage.line;
+let GOLD = PALETTES.heritage.gold;
+let GOLD_DEEP = PALETTES.heritage.deep;
+let RED = PALETTES.heritage.red;
+let PAPER_A = PALETTES.heritage.paperA;
+let PAPER_B = PALETTES.heritage.paperB;
+
+function applyPalette(name) {
+  const p = PALETTES[name] || PALETTES.heritage;
+  INK = p.ink; INK_SOFT = p.soft; LINE = p.line;
+  GOLD = p.gold; GOLD_DEEP = p.deep; RED = p.red;
+  PAPER_A = p.paperA; PAPER_B = p.paperB;
+}
 
 /* ---------- 版面 ---------- */
 const W = 1414;   // A4
@@ -126,17 +150,17 @@ function wrapChars(ctx, text, maxWidth) {
 function misregText(ctx, drawFn) {
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  ctx.globalAlpha = 0.16;
-  ctx.fillStyle = '#1f6f8f';
-  ctx.translate(-0.55, -0.3);
+  ctx.globalAlpha = 0.055;
+  ctx.fillStyle = '#326c7b';
+  ctx.translate(-0.32, -0.18);
   drawFn();
   ctx.restore();
 
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  ctx.globalAlpha = 0.13;
-  ctx.fillStyle = '#8f2f6f';
-  ctx.translate(0.6, 0.34);
+  ctx.globalAlpha = 0.04;
+  ctx.fillStyle = '#874656';
+  ctx.translate(0.36, 0.22);
   drawFn();
   ctx.restore();
 }
@@ -671,8 +695,9 @@ function cockling(ctx, w, h) {
 }
 
 /** 色斑 */
-function foxing(ctx, w, h) {
+function foxing(ctx, w, h, amount) {
   const rand = rng(0xf0a1a9);
+  const strength = amount == null ? 1 : amount;
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
   for (let i = 0; i < 26; i++) {
@@ -682,7 +707,7 @@ function foxing(ctx, w, h) {
     const y = (ey < 0.5 ? ey * 0.34 : 0.66 + (ey - 0.5) * 0.68) * h;
     const r = 5 + rand() * 22;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const a = 0.020 + rand() * 0.030;
+    const a = (0.014 + rand() * 0.026) * strength;
     g.addColorStop(0, `rgba(196,164,112,${a})`);
     g.addColorStop(0.6, `rgba(206,180,136,${a * 0.5})`);
     g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -902,10 +927,16 @@ function embossedSeal(ctx, cx, cy, r, cnName, latinName, label) {
   metal.addColorStop(0.88, '#b59a55');
   metal.addColorStop(1.00, '#9d8443');
   ctx.fillStyle = metal;
-  ctx.globalAlpha = 0.66;
+  ctx.globalAlpha = 0.93;
+  ctx.shadowColor = 'rgba(64,43,15,0.28)';
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetY = 2.2;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
   ctx.globalAlpha = 1;
   ctx.save();
   ctx.beginPath();
@@ -915,12 +946,23 @@ function embossedSeal(ctx, cx, cy, r, cnName, latinName, label) {
   ctx.rotate(-Math.PI / 5);
   const spec = ctx.createLinearGradient(0, -r, 0, r);
   spec.addColorStop(0.00, 'rgba(255,255,255,0)');
-  spec.addColorStop(0.30, 'rgba(255,255,255,0.32)');
-  spec.addColorStop(0.44, 'rgba(255,255,255,0.06)');
-  spec.addColorStop(0.60, 'rgba(120,96,40,0.10)');
+  spec.addColorStop(0.28, 'rgba(255,255,255,0.46)');
+  spec.addColorStop(0.39, 'rgba(255,255,255,0.08)');
+  spec.addColorStop(0.56, 'rgba(105,75,24,0.16)');
+  spec.addColorStop(0.73, 'rgba(255,246,205,0.20)');
   spec.addColorStop(1.00, 'rgba(120,96,40,0)');
   ctx.fillStyle = spec;
   ctx.fillRect(-r, -r, r * 2, r * 2);
+  const foilRand = rng(hashSeed('foil|' + cnName));
+  ctx.lineWidth = 0.32;
+  for (let i = 0; i < 92; i++) {
+    const x = (foilRand() - 0.5) * r * 1.8;
+    const y = (foilRand() - 0.5) * r * 1.8;
+    ctx.globalAlpha = 0.08 + foilRand() * 0.16;
+    ctx.strokeStyle = foilRand() > 0.42 ? '#fff7d4' : '#76521d';
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x + foilRand() * 5 + 1, y + (foilRand() - 0.5) * 1.5); ctx.stroke();
+  }
   ctx.restore();
   ctx.save();
   ctx.lineWidth = r * 0.035;
@@ -977,28 +1019,889 @@ function embossedSeal(ctx, cx, cy, r, cnName, latinName, label) {
   }
 }
 
+/** 金属箔的窄段高光，避免统一土黄色造成塑料感 */
+function foilGradient(ctx, x0, y0, x1, y1) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0.00, '#6f4e1c');
+  g.addColorStop(0.18, '#c09b4e');
+  g.addColorStop(0.34, '#f2dfa0');
+  g.addColorStop(0.43, '#a87b2e');
+  g.addColorStop(0.62, '#d7b866');
+  g.addColorStop(0.78, '#fff0b5');
+  g.addColorStop(1.00, '#7a551d');
+  return g;
+}
+
+function foilRule(ctx, x0, y0, x1, y1, width, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha == null ? 0.88 : alpha;
+  ctx.strokeStyle = foilGradient(ctx, x0, y0, x1, y1 + 90);
+  ctx.lineWidth = width || 1.2;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.globalAlpha *= 0.5;
+  ctx.strokeStyle = '#fff8da';
+  ctx.lineWidth = 0.45;
+  ctx.beginPath(); ctx.moveTo(x0, y0 - 0.8); ctx.lineTo(x1, y1 - 0.8); ctx.stroke();
+  ctx.restore();
+}
+
+/** 非官方、抽象化的典藏纹章 */
+function crestMark(ctx, cx, cy, r) {
+  ctx.save();
+  rosette(ctx, cx, cy, r * 1.55, {
+    petals: 12, curves: 12, depth: 0.16, beat: 29,
+    color: GOLD_DEEP, alpha: 0.26, width: 0.45, inner: 0.76,
+  });
+  ctx.strokeStyle = GOLD_DEEP;
+  ctx.fillStyle = GOLD;
+  for (const dir of [-1, 1]) {
+    ctx.save();
+    ctx.globalAlpha = 0.68;
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(cx + dir * 8, cy + r * 0.9);
+    ctx.quadraticCurveTo(cx + dir * r * 1.25, cy + r * 0.9, cx + dir * r * 1.55, cy - r * 0.15);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5;
+      leaf(ctx, cx + dir * (r * 0.48 + t * r * 0.86), cy + r * 0.63 - t * r * 0.63,
+        r * 0.36, r * 0.09, dir > 0 ? -0.88 - t * 0.25 : Math.PI + 0.88 + t * 0.25);
+    }
+    ctx.restore();
+  }
+  const metal = foilGradient(ctx, cx - r, cy - r, cx + r, cy + r);
+  ctx.globalAlpha = 0.94;
+  ctx.fillStyle = metal;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = GOLD_DEEP;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 0.55;
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = font('bold', r * 0.48, F_LATIN);
+  tracked(ctx, 'ICP', cx, cy - 1, 1.2, 'center');
+  ctx.font = font('', r * 0.16, F_LATIN);
+  tracked(ctx, 'ARCHIVE', cx, cy + r * 0.42, 1.1, 'center');
+  ctx.restore();
+}
+
+/** 只在登记事项区出现的雕版浓淡线条 */
+function securityPanel(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const wash = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, 10,
+    x + w * 0.5, y + h * 0.45, w * 0.52);
+  wash.addColorStop(0, 'rgba(255,255,255,0.18)');
+  wash.addColorStop(0.65, 'rgba(255,255,255,0.035)');
+  wash.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = wash; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 0.45;
+  for (let i = 0; i < 62; i++) {
+    const yy = y + (i / 61) * h;
+    ctx.globalAlpha = 0.018 + 0.018 * Math.sin((i / 61) * Math.PI);
+    ctx.beginPath();
+    ctx.moveTo(x - 20, yy);
+    ctx.bezierCurveTo(x + w * 0.28, yy - 42 + i * 0.5,
+      x + w * 0.68, yy + 48 - i * 0.55, x + w + 20, yy - 4);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function roughCircle(ctx, cx, cy, r, width, rand) {
+  ctx.beginPath();
+  const steps = 220;
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const wobble = Math.sin(a * 7) * 0.32 + Math.sin(a * 19) * 0.16 + (rand() - 0.5) * 0.52;
+    const rr = r + wobble;
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+/** 独立透明图层做印泥缺损，避免做旧擦除证书底纹 */
+function vermilionSeal(ctx, cx, cy, r, issuer, seedText) {
+  const S = 512;
+  const stamp = document.createElement('canvas');
+  stamp.width = stamp.height = S;
+  const sc = stamp.getContext('2d');
+  const k = S / (r * 2);
+  const rand = rng(hashSeed('vermilion|' + seedText));
+  sc.setTransform(k, 0, 0, k, 0, 0);
+  sc.strokeStyle = RED;
+  sc.fillStyle = RED;
+  sc.globalAlpha = 0.91;
+  roughCircle(sc, r, r, r * 0.91, r * 0.042, rand);
+  sc.globalAlpha = 0.78;
+  roughCircle(sc, r, r, r * 0.82, r * 0.014, rand);
+  sc.globalAlpha = 0.88;
+  sc.font = font(CJK_WEIGHT, r * 0.19, F_CJK);
+  arcText(sc, (issuer || '网站备案信息中心').slice(0, 12), r, r, r * 0.665,
+    -Math.PI / 2, r * 0.014, false);
+  sc.font = font('', r * 0.082, F_LATIN);
+  arcText(sc, 'COMMEMORATIVE ARCHIVE', r, r, r * 0.69,
+    Math.PI / 2, r * 0.014, true);
+  sc.textAlign = 'center'; sc.textBaseline = 'middle';
+  sc.font = font(CJK_WEIGHT, r * 0.29, F_CJK);
+  tracked(sc, '备 案', r, r - r * 0.17, r * 0.055, 'center');
+  tracked(sc, '纪 念', r, r + r * 0.18, r * 0.055, 'center');
+  sc.lineWidth = r * 0.012;
+  sc.globalAlpha = 0.64;
+  for (const yy of [r - r * 0.39, r + r * 0.40]) {
+    sc.beginPath(); sc.moveTo(r - r * 0.30, yy); sc.lineTo(r + r * 0.30, yy); sc.stroke();
+  }
+  for (const xx of [r - r * 0.43, r + r * 0.43]) {
+    sc.save(); sc.translate(xx, r); sc.rotate(Math.PI / 4);
+    sc.strokeRect(-r * 0.035, -r * 0.035, r * 0.07, r * 0.07); sc.restore();
+  }
+
+  sc.setTransform(1, 0, 0, 1, 0, 0);
+  sc.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 1650; i++) {
+    const x = rand() * S, y = rand() * S;
+    const size = 0.25 + Math.pow(rand(), 2) * 2.3;
+    sc.globalAlpha = 0.10 + rand() * 0.42;
+    sc.fillRect(x, y, size * (0.5 + rand()), size);
+  }
+  sc.lineWidth = 0.65;
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * S, y = rand() * S;
+    sc.globalAlpha = 0.08 + rand() * 0.18;
+    sc.beginPath(); sc.moveTo(x, y);
+    sc.lineTo(x + (rand() - 0.5) * 22, y + (rand() - 0.5) * 4); sc.stroke();
+  }
+  sc.globalCompositeOperation = 'source-over';
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.065);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = 0.88;
+  ctx.drawImage(stamp, -r, -r, r * 2, r * 2);
+  ctx.restore();
+}
+
+/** 装饰性档案条痕，不冒充可查询二维码 */
+function archiveBarcode(ctx, text, cx, y, w, h) {
+  const rand = rng(hashSeed('archive-bars|' + text));
+  const widths = [];
+  let total = 0;
+  for (let i = 0; i < 72; i++) {
+    const bw = 0.55 + Math.floor(rand() * 4) * 0.42;
+    widths.push(bw); total += bw + 0.55;
+  }
+  const unit = w / total;
+  let x = cx - w / 2;
+  ctx.save();
+  ctx.globalAlpha = 0.58;
+  for (let i = 0; i < widths.length; i++) {
+    ctx.fillStyle = i % 13 === 0 ? RED : INK;
+    const bh = i % 9 === 0 ? h : h * (0.70 + rand() * 0.22);
+    ctx.fillRect(x, y + h - bh, Math.max(0.45, widths[i] * unit), bh);
+    x += (widths[i] + 0.55) * unit;
+  }
+  ctx.restore();
+}
+
+function rgbaFromHex(hex, a) {
+  const h = String(hex || '#000000').replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16) || 0;
+  const g = parseInt(h.slice(2, 4), 16) || 0;
+  const b = parseInt(h.slice(4, 6), 16) || 0;
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function bezierPt(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return {
+    x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+    y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+  };
+}
+
+/** 飞天飘带：沿三次贝塞尔生成可扭转宽窄的绸带 */
+function flyingRibbon(ctx, p0, p1, p2, p3, opts) {
+  const o = Object.assign({
+    width: 20, color: LINE, alpha: 0.10, edge: null,
+    freq: 3, phase: 0, segments: 130, highlight: '#fff8e6'
+  }, opts);
+  const N = o.segments;
+  const top = [], bot = [], mid = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = bezierPt(p0, p1, p2, p3, t);
+    const d = bezierPt(p0, p1, p2, p3, Math.min(1, t + 0.001));
+    const tx = d.x - p.x, ty = d.y - p.y;
+    const len = Math.hypot(tx, ty) || 1;
+    const nx = -ty / len, ny = tx / len;
+    const w = o.width * (0.5 + 0.5 * Math.sin(t * Math.PI * o.freq + o.phase));
+    top.push({ x: p.x + nx * w / 2, y: p.y + ny * w / 2 });
+    bot.push({ x: p.x - nx * w / 2, y: p.y - ny * w / 2 });
+    mid.push({ x: p.x, y: p.y, w });
+  }
+  ctx.save();
+  ctx.lineJoin = 'round';
+  const grad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+  grad.addColorStop(0.00, rgbaFromHex(o.color, o.alpha * 0.35));
+  grad.addColorStop(0.40, rgbaFromHex(o.color, o.alpha));
+  grad.addColorStop(0.62, rgbaFromHex(o.highlight, o.alpha * 0.65));
+  grad.addColorStop(1.00, rgbaFromHex(o.color, o.alpha * 0.5));
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(top[0].x, top[0].y);
+  for (let i = 1; i < top.length; i++) ctx.lineTo(top[i].x, top[i].y);
+  for (let i = bot.length - 1; i >= 0; i--) ctx.lineTo(bot[i].x, bot[i].y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.globalAlpha = o.alpha * 1.4;
+  ctx.strokeStyle = rgbaFromHex(o.edge || o.color, 1);
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  ctx.moveTo(top[0].x, top[0].y);
+  for (let i = 1; i < top.length; i++) ctx.lineTo(top[i].x, top[i].y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(bot[0].x, bot[0].y);
+  for (let i = 1; i < bot.length; i++) ctx.lineTo(bot[i].x, bot[i].y);
+  ctx.stroke();
+
+  ctx.globalAlpha = o.alpha * 0.45;
+  ctx.strokeStyle = rgbaFromHex(o.highlight, 1);
+  ctx.lineWidth = 0.4;
+  ctx.beginPath();
+  ctx.moveTo(mid[0].x, mid[0].y);
+  for (let i = 1; i < mid.length; i++) ctx.lineTo(mid[i].x, mid[i].y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** 敦煌云气纹：卷草 + 内螺旋 */
+function cloudScroll(ctx, x, y, s, angle, opts) {
+  const o = Object.assign({ color: GOLD_DEEP, alpha: 0.5, width: 1 }, opts);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(s, s);
+  ctx.strokeStyle = o.color;
+  ctx.fillStyle = o.color;
+  ctx.globalAlpha = o.alpha;
+  ctx.lineWidth = o.width;
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(0.9, -0.05, 1.35, -0.8, 0.45, -1.05);
+  ctx.bezierCurveTo(-0.5, -1.0, -0.95, -0.25, -0.6, 0.25);
+  ctx.bezierCurveTo(-0.35, 0.55, 0.2, 0.55, 0.5, 0.3);
+  ctx.stroke();
+
+  ctx.beginPath();
+  for (let t = 0; t <= 2.6 * Math.PI; t += 0.1) {
+    const r = 0.17 * Math.max(0.25, t);
+    const px = 0.32 - r * Math.sin(t);
+    const py = -0.55 + r * Math.cos(t);
+    t === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0.7, -0.2);
+  ctx.bezierCurveTo(1.1, -0.35, 1.28, -0.05, 1.05, 0.12);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** 莲花背光 / 头光：环 + 莲瓣 + 光芒 */
+function lotusHalo(ctx, cx, cy, r, opts) {
+  const o = Object.assign({ petals: 24, rings: 4, color: GOLD_DEEP, alpha: 0.06, rays: true }, opts);
+  ctx.save();
+  ctx.strokeStyle = o.color;
+  ctx.fillStyle = o.color;
+  ctx.lineWidth = 0.6;
+  for (let k = 1; k <= o.rings; k++) {
+    ctx.globalAlpha = o.alpha * (1.25 - k * 0.22);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * k / o.rings, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = o.alpha * 1.3;
+  for (let i = 0; i < o.petals; i++) {
+    const a = (i / o.petals) * Math.PI * 2;
+    const a2 = a + Math.PI / o.petals;
+    const ir = r * 0.62, or = r;
+    const mx = cx + or * 1.06 * Math.cos((a + a2) / 2);
+    const my = cy + or * 1.06 * Math.sin((a + a2) / 2);
+    ctx.beginPath();
+    ctx.moveTo(cx + ir * Math.cos(a), cy + ir * Math.sin(a));
+    ctx.quadraticCurveTo(mx, my, cx + ir * Math.cos(a2), cy + ir * Math.sin(a2));
+    ctx.stroke();
+  }
+  if (o.rays) {
+    ctx.globalAlpha = o.alpha * 0.65;
+    ctx.lineWidth = 0.4;
+    for (let i = 0; i < o.petals * 2; i++) {
+      const a = (i / (o.petals * 2)) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 1.02 * Math.cos(a), cy + r * 1.02 * Math.sin(a));
+      ctx.lineTo(cx + r * 1.16 * Math.cos(a), cy + r * 1.16 * Math.sin(a));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** 电路卷草：正交走线 + 节点，古典云气渐变为数字网络 */
+function circuitFiligree(ctx, x, y, s, seed, opts) {
+  const o = Object.assign({ color: LINE, alpha: 0.12, steps: 20 }, opts);
+  const rand = rng(hashSeed('circuit|' + seed));
+  const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  let px = 0, py = 0, dir = Math.floor(rand() * 4);
+  const pts = [{ x: 0, y: 0 }];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.strokeStyle = o.color;
+  ctx.fillStyle = o.color;
+  ctx.globalAlpha = o.alpha;
+  ctx.lineWidth = 0.7;
+  ctx.lineCap = 'square';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  for (let i = 0; i < o.steps; i++) {
+    const len = 4 + rand() * 12;
+    const [dx, dy] = dirs[dir];
+    px += dx * len; py += dy * len;
+    ctx.lineTo(px, py);
+    pts.push({ x: px, y: py });
+    if (rand() < 0.45) dir = (dir + (rand() < 0.5 ? 1 : 3)) % 4;
+  }
+  ctx.stroke();
+  for (let i = 1; i < pts.length; i++) {
+    if (rand() < 0.55) {
+      ctx.globalAlpha = o.alpha * 1.6;
+      if (rand() < 0.5) { ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 1.1, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillRect(pts[i].x - 1, pts[i].y - 1, 2, 2); }
+      if (rand() < 0.3) {
+        const bdir = (dir + 1) % 4;
+        const blen = 3 + rand() * 6;
+        ctx.globalAlpha = o.alpha * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[i].x + dirs[bdir][0] * blen, pts[i].y + dirs[bdir][1] * blen);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/** 星座网络：稀疏节点与连线，象征现代互联 */
+function constellationWeb(ctx, w, h, seed, opts) {
+  const o = Object.assign({ color: LINE, alpha: 0.04, nodes: 42, maxDist: 120 }, opts);
+  const rand = rng(hashSeed('star|' + seed));
+  const pts = [];
+  for (let i = 0; i < o.nodes; i++) pts.push({ x: rand() * w, y: rand() * h });
+  ctx.save();
+  ctx.strokeStyle = o.color;
+  ctx.fillStyle = o.color;
+  ctx.lineWidth = 0.4;
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) {
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      if (d < o.maxDist) {
+        ctx.globalAlpha = o.alpha * (1 - d / o.maxDist);
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = o.alpha * 2.2;
+  for (let i = 0; i < pts.length; i += 2) {
+    ctx.fillRect(pts[i].x - 0.6, pts[i].y - 0.6, 1.2, 1.2);
+  }
+  ctx.restore();
+}
+
+/** 连续云带：长线 + 钩卷，不用重复的圆团 */
+function cloudBand(ctx, y, opts) {
+  const o = Object.assign({
+    x0: 110, x1: W - 110, alpha: 0.18,
+    color: GOLD_DEEP, alt: LINE, amp: 16, flip: 1
+  }, opts);
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (let k = 0; k < 3; k++) {
+    const yy = y + (k - 1) * 6.5 * o.flip;
+    ctx.strokeStyle = k === 1 ? o.alt : o.color;
+    ctx.globalAlpha = o.alpha * (k === 1 ? 0.78 : 1);
+    ctx.lineWidth = k === 1 ? 0.7 : 0.85;
+    ctx.beginPath();
+    ctx.moveTo(o.x0, yy);
+    ctx.bezierCurveTo(o.x0 + 190, yy - o.amp * o.flip,
+      o.x0 + 340, yy + o.amp * o.flip, o.x0 + 520, yy);
+    ctx.bezierCurveTo(o.x0 + 700, yy - o.amp * o.flip,
+      o.x0 + 850, yy + o.amp * o.flip, o.x1, yy);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 6; i++) {
+    const t = (i + 0.5) / 6;
+    const cx = o.x0 + (o.x1 - o.x0) * t;
+    const cy = y + (i % 2 === 0 ? -3 : 4) * o.flip;
+    const dir = i % 2 === 0 ? 1 : -1;
+    ctx.strokeStyle = i % 2 === 0 ? o.color : o.alt;
+    ctx.globalAlpha = o.alpha * 0.9;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, cy + 3 * o.flip);
+    ctx.bezierCurveTo(cx - 10, cy - 11 * o.flip, cx + 4, cy - 9 * o.flip, cx + 6, cy - 2 * o.flip);
+    ctx.stroke();
+    ctx.beginPath();
+    for (let s = 0; s <= 34; s++) {
+      const q = s / 34;
+      const rr = 8 * (1 - q) + 0.8;
+      const a = dir * q * Math.PI * 2.15 + (dir > 0 ? Math.PI : 0);
+      const px = cx + 6 + rr * Math.cos(a);
+      const py = cy - 2 * o.flip + rr * 0.62 * Math.sin(a) * o.flip;
+      s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** 电路横饰带：数字时代不是散点，而是一排有序接口 */
+function circuitFrieze(ctx, y, count, seed, opts) {
+  const o = Object.assign({ x0: 170, x1: W - 170, alpha: 0.16, color: LINE }, opts);
+  const rand = rng(hashSeed('circuit-frieze|' + seed));
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : i / (count - 1);
+    const x = o.x0 + (o.x1 - o.x0) * t;
+    const cx = x + (rand() - 0.5) * 10;
+    ctx.save();
+    ctx.strokeStyle = o.color;
+    ctx.fillStyle = o.color;
+    ctx.globalAlpha = o.alpha;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, y);
+    ctx.lineTo(cx - 6, y);
+    ctx.lineTo(cx - 6, y - 7);
+    ctx.lineTo(cx + 6, y - 7);
+    ctx.lineTo(cx + 6, y);
+    ctx.lineTo(cx + 18, y);
+    ctx.stroke();
+    ctx.globalAlpha = o.alpha * 1.6;
+    ctx.beginPath(); ctx.arc(cx - 6, y - 7, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(cx + 6 - 1.2, y - 7 - 1.2, 2.4, 2.4);
+    ctx.restore();
+  }
+}
+
+/** 经纬式艺术线网：确定的曲线族、放射线与菱格，不做随机噪点 */
+function silkGround(ctx, w, h, tech) {
+  ctx.save();
+  ctx.lineCap = 'round';
+
+  // 横向水波式等高线：有固定相位，不是随机抖线
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 0.42;
+  for (let i = 0; i < 17; i++) {
+    const y0 = 130 + i * ((h - 260) / 16);
+    ctx.globalAlpha = 0.030 + 0.012 * Math.sin((i / 16) * Math.PI);
+    ctx.beginPath();
+    for (let x = 108; x <= w - 108; x += 7) {
+      const y = y0
+        + 5.5 * Math.sin(x / 128 + i * 0.34)
+        + 2.2 * Math.sin(x / 53 - i * 0.21);
+      x === 108 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // 纵向丝线：从顶到底的固定经线，微幅摆动
+  ctx.strokeStyle = GOLD_DEEP;
+  for (let i = 0; i < 13; i++) {
+    const x = 112 + i * ((w - 224) / 12);
+    ctx.globalAlpha = i % 3 === 0 ? 0.045 : 0.028;
+    ctx.lineWidth = i % 3 === 0 ? 0.55 : 0.4;
+    ctx.beginPath();
+    ctx.moveTo(x, 96);
+    ctx.bezierCurveTo(x + 36 * Math.sin(i * 0.7), 286,
+      x - 42 * Math.cos(i * 0.5), 660, x + 16 * Math.sin(i * 0.9), h - 96);
+    ctx.stroke();
+  }
+
+  // 中央放射线：与飞天纹章共用圆心，形成“光—线”关系
+  ctx.strokeStyle = tech;
+  ctx.lineWidth = 0.38;
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    const x0 = w / 2 + 246 * Math.cos(a);
+    const y0 = 488 + 246 * Math.sin(a);
+    const x1 = w / 2 + Math.max(w, h) * 0.72 * Math.cos(a + 0.025);
+    const y1 = 488 + Math.max(w, h) * 0.72 * Math.sin(a + 0.025);
+    ctx.globalAlpha = i % 4 === 0 ? 0.055 : 0.028;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2 + 18 * Math.sin(a * 2), (y0 + y1) / 2 - 18 * Math.cos(a * 2), x1, y1);
+    ctx.stroke();
+  }
+
+  // 上下窄带菱格：规则交织，明确是工艺线而非乱线
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 0.35;
+  for (const [ya, yb] of [[112, 164], [h - 164, h - 112]]) {
+    for (let x = 120; x < w - 120; x += 26) {
+      ctx.globalAlpha = 0.035;
+      ctx.beginPath();
+      ctx.moveTo(x, (ya + yb) / 2);
+      ctx.lineTo(x + 13, ya);
+      ctx.lineTo(x + 26, (ya + yb) / 2);
+      ctx.lineTo(x + 13, yb);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** 飞天纹章：抽象飞姿 + 头光 + 双披帛 + 莲座，不描脸，只取势 */
+function apsaraEmblem(ctx, cx, cy, r, opts) {
+  const o = Object.assign({
+    ink: INK, gold: GOLD_DEEP, tech: LINE,
+    alpha: 0.12, haloAlpha: 0.10, scarfAlpha: 0.14
+  }, opts);
+
+  // 头光
+  lotusHalo(ctx, cx, cy - r * 0.12, r * 0.66, {
+    petals: 24, rings: 5, color: o.gold, alpha: o.haloAlpha, rays: true
+  });
+
+  // 飞姿：一条贯通的 S 势，头、身、腿只作线势，不作肖像
+  ctx.save();
+  ctx.strokeStyle = o.ink;
+  ctx.globalAlpha = o.alpha;
+  ctx.lineWidth = 1.05;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx + r * 0.10, cy - r * 0.40);
+  ctx.bezierCurveTo(cx + r * 0.28, cy - r * 0.22,
+    cx - r * 0.24, cy - r * 0.04, cx + r * 0.10, cy + r * 0.20);
+  ctx.bezierCurveTo(cx + r * 0.30, cy + r * 0.34,
+    cx + r * 0.04, cy + r * 0.48, cx - r * 0.16, cy + r * 0.38);
+  ctx.stroke();
+
+  // 发髻与头势
+  ctx.beginPath();
+  ctx.arc(cx + r * 0.11, cy - r * 0.43, r * 0.055, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx + r * 0.11, cy - r * 0.50, r * 0.022, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 双臂托帛
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(cx + r * 0.03, cy - r * 0.18);
+  ctx.quadraticCurveTo(cx - r * 0.30, cy - r * 0.16, cx - r * 0.48, cy - r * 0.30);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx + r * 0.05, cy - r * 0.10);
+  ctx.quadraticCurveTo(cx + r * 0.38, cy - r * 0.02, cx + r * 0.54, cy + r * 0.10);
+  ctx.stroke();
+  ctx.restore();
+
+  // 双披帛：绕着飞姿大跨度旋转
+  flyingRibbon(ctx,
+    { x: cx - r * 1.38, y: cy - r * 0.18 },
+    { x: cx - r * 0.42, y: cy - r * 0.78 },
+    { x: cx + r * 0.62, y: cy + r * 0.42 },
+    { x: cx + r * 1.36, y: cy - r * 0.06 },
+    { width: r * 0.20, color: o.gold, alpha: o.scarfAlpha, freq: 2.6, phase: 0.8 });
+  flyingRibbon(ctx,
+    { x: cx + r * 1.34, y: cy + r * 0.34 },
+    { x: cx + r * 0.38, y: cy + r * 0.86 },
+    { x: cx - r * 0.66, y: cy + r * 0.10 },
+    { x: cx - r * 1.30, y: cy + r * 0.54 },
+    { width: r * 0.17, color: o.tech, alpha: o.scarfAlpha * 0.85, freq: 3.0, phase: 2.1 });
+
+  // 莲座：六瓣大莲，接住飞势
+  ctx.save();
+  ctx.strokeStyle = o.gold;
+  ctx.globalAlpha = o.alpha * 1.05;
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI * (0.18 + i * 0.128);
+    const rr = r * 0.68;
+    const x1 = cx + rr * Math.cos(a), y1 = cy + rr * Math.sin(a);
+    const x2 = cx + rr * 1.28 * Math.cos(a), y2 = cy + rr * 1.28 * Math.sin(a);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(cx + rr * 1.18 * Math.cos(a + 0.06), cy + rr * 1.18 * Math.sin(a + 0.06), x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 数字头光：一圈节点接口，古典头光现代转译
+  ctx.save();
+  ctx.strokeStyle = o.tech;
+  ctx.fillStyle = o.tech;
+  ctx.lineWidth = 0.55;
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const rr = r * 0.78;
+    const x = cx + rr * Math.cos(a), y = cy - r * 0.12 + rr * Math.sin(a);
+    ctx.globalAlpha = o.alpha * 1.5;
+    if (i % 3 === 0) { ctx.beginPath(); ctx.arc(x, y, 1.25, 0, Math.PI * 2); ctx.fill(); }
+    else if (i % 3 === 1) { ctx.fillRect(x - 1, y - 1, 2, 2); }
+    else {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + rr * 0.035 * Math.cos(a), cy - r * 0.12 + (y - cy + r * 0.12) + rr * 0.035 * Math.sin(a));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** 矿色晕染：先把“壁画底色”铺出来，线条才有依附 */
+function muralWash(ctx, w, h, d) {
+  const washes = [
+    { x: w * 0.50, y: 306, r: 390, colors: [['rgba(96,146,150,0.13)', 0], ['rgba(196,164,112,0.10)', .45], ['rgba(255,251,240,0)', 1]] },
+    { x: w * 0.18, y: 224, r: 250, colors: [['rgba(175,148,86,0.12)', 0], ['rgba(255,251,240,0)', 1]] },
+    { x: w * 0.82, y: 258, r: 250, colors: [['rgba(88,124,140,0.11)', 0], ['rgba(255,251,240,0)', 1]] },
+    { x: w * 0.30, y: 742, r: 300, colors: [['rgba(160,84,64,0.08)', 0], ['rgba(255,251,240,0)', 1]] },
+    { x: w * 0.70, y: 766, r: 300, colors: [['rgba(74,127,134,0.08)', 0], ['rgba(255,251,240,0)', 1]] },
+  ];
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  for (const item of washes) {
+    const g = ctx.createRadialGradient(item.x, item.y, item.r * 0.08, item.x, item.y, item.r);
+    for (const [color, stop] of item.colors) g.addColorStop(stop, color);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** 明确可辨的莲座：花瓣、莲心、莲子，不做“意思一下”的弧线 */
+function lotusBloom(ctx, cx, cy, r, opts) {
+  const o = Object.assign({
+    petals: 12, color: GOLD_DEEP, alpha: 0.20, fillAlpha: 0.045,
+    coreColor: INK, coreAlpha: 0.14
+  }, opts);
+  ctx.save();
+  const spread = (Math.PI / o.petals) * 1.18;
+  for (let i = 0; i < o.petals; i++) {
+    const a = -Math.PI / 2 + (i / o.petals) * Math.PI * 2;
+    const len = r * (i % 2 === 0 ? 1 : 0.80);
+    const baseR = r * 0.16;
+    const midR = r * 0.60;
+    const p0 = { x: cx + baseR * Math.cos(a), y: cy + baseR * Math.sin(a) };
+    const tip = { x: cx + len * Math.cos(a), y: cy + len * Math.sin(a) };
+    const c1 = { x: cx + midR * Math.cos(a - spread), y: cy + midR * Math.sin(a - spread) };
+    const c2 = { x: cx + midR * Math.cos(a + spread), y: cy + midR * Math.sin(a + spread) };
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.quadraticCurveTo(c1.x, c1.y, tip.x, tip.y);
+    ctx.quadraticCurveTo(c2.x, c2.y, p0.x, p0.y);
+    ctx.closePath();
+    ctx.fillStyle = rgbaFromHex(o.color, o.fillAlpha);
+    ctx.fill();
+    ctx.strokeStyle = rgbaFromHex(o.color, o.alpha);
+    ctx.lineWidth = 0.75;
+    ctx.stroke();
+  }
+  ctx.fillStyle = rgbaFromHex(o.coreColor, o.coreAlpha);
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.19, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = rgbaFromHex(o.color, o.alpha * 1.4);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const rr = r * (i % 2 ? 0.10 : 0.055);
+    ctx.beginPath();
+    ctx.arc(cx + rr * Math.cos(a), cy + rr * Math.sin(a), Math.max(0.7, r * 0.018), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** 数字环：正交走线绕成一圈，节点密实，电路感明确 */
+function circuitRing(ctx, cx, cy, r, opts) {
+  const o = Object.assign({ color: LINE, alpha: 0.20, nodes: 20 }, opts);
+  const pts = [];
+  for (let i = 0; i < o.nodes; i++) {
+    const a = (i / o.nodes) * Math.PI * 2;
+    pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+  }
+  ctx.save();
+  ctx.strokeStyle = o.color;
+  ctx.fillStyle = o.color;
+  ctx.globalAlpha = o.alpha;
+  ctx.lineWidth = 0.8;
+  ctx.lineJoin = 'miter';
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    ctx.lineTo(pts[i - 1].x, pts[i].y);
+    ctx.lineTo(pts[i].x, pts[i].y);
+  }
+  ctx.lineTo(pts[pts.length - 1].x, pts[0].y);
+  ctx.stroke();
+  for (let i = 0; i < pts.length; i++) {
+    ctx.globalAlpha = o.alpha * (i % 4 === 0 ? 2.0 : 1.25);
+    if (i % 4 === 0) {
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (i % 4 === 2) {
+      ctx.fillRect(pts[i].x - 1.2, pts[i].y - 1.2, 2.4, 2.4);
+    }
+    if (i % 5 === 0) {
+      const a = (i / o.nodes) * Math.PI * 2;
+      ctx.globalAlpha = o.alpha * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(pts[i].x, pts[i].y);
+      ctx.lineTo(pts[i].x + r * 0.13 * Math.cos(a), pts[i].y + r * 0.13 * Math.sin(a));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** 侧栏电路：左右两条纵向数字脉络，可见但不压文字 */
+function circuitWeave(ctx, w, h, tech, seed) {
+  for (let i = 0; i < 5; i++) {
+    circuitFiligree(ctx, 132, 210 + i * 118, 1.35, seed + '-L' + i,
+      { color: tech, alpha: 0.22, steps: 17 });
+    circuitFiligree(ctx, w - 132, 210 + i * 118, 1.35, seed + '-R' + i,
+      { color: tech, alpha: 0.22, steps: 17 });
+  }
+}
+
+/** 丝带组：宽窄、冷暖、前后三层交叠，不再是两条孤线 */
+function ribbonBundle(ctx, w, h, gold, ink, tech) {
+  const cx = w / 2;
+  const ribbons = [
+    {
+      p: [{ x: -50, y: 176 }, { x: 320, y: 332 }, { x: 520, y: 208 }, { x: cx + 18, y: 356 }],
+      o: { width: 34, color: gold, alpha: 0.16, freq: 1.9, phase: 0.3 }
+    },
+    {
+      p: [{ x: w + 50, y: 210 }, { x: w - 310, y: 360 }, { x: w - 520, y: 256 }, { x: cx - 18, y: 372 }],
+      o: { width: 30, color: tech, alpha: 0.15, freq: 2.1, phase: 1.5 }
+    },
+    {
+      p: [{ x: -40, y: 700 }, { x: 260, y: 600 }, { x: 500, y: 690 }, { x: cx - 40, y: 620 }],
+      o: { width: 26, color: ink, alpha: 0.13, freq: 2.6, phase: 2.2 }
+    },
+    {
+      p: [{ x: w + 40, y: 680 }, { x: w - 260, y: 590 }, { x: w - 500, y: 706 }, { x: cx + 40, y: 628 }],
+      o: { width: 26, color: gold, alpha: 0.13, freq: 2.4, phase: 0.9 }
+    },
+    {
+      p: [{ x: 110, y: -20 }, { x: 250, y: 190 }, { x: 520, y: 310 }, { x: cx, y: 430 }],
+      o: { width: 18, color: tech, alpha: 0.17, freq: 3.4, phase: 1.1 }
+    },
+    {
+      p: [{ x: w - 110, y: -20 }, { x: w - 250, y: 190 }, { x: w - 520, y: 310 }, { x: cx, y: 438 }],
+      o: { width: 18, color: gold, alpha: 0.17, freq: 3.4, phase: 2.6 }
+    },
+    {
+      p: [{ x: 100, y: h + 20 }, { x: 300, y: 790 }, { x: 520, y: 700 }, { x: cx - 20, y: 640 }],
+      o: { width: 16, color: gold, alpha: 0.14, freq: 3.8, phase: 0.2 }
+    },
+    {
+      p: [{ x: w - 100, y: h + 20 }, { x: w - 300, y: 790 }, { x: w - 520, y: 700 }, { x: cx + 20, y: 650 }],
+      o: { width: 16, color: tech, alpha: 0.14, freq: 3.8, phase: 1.9 }
+    },
+  ];
+  for (const r of ribbons) flyingRibbon(ctx, r.p[0], r.p[1], r.p[2], r.p[3], r.o);
+}
+
+/** 底纹总成：矿色底 + 成组丝带 + 可见电路 + 明确莲座 + 底层艺术线网 */
+function muralBackground(ctx, w, h, d) {
+  const tech = d.theme === 'verdant' ? '#2f5a55'
+    : d.theme === 'aubergine' ? '#6a4a52' : '#3b6a72';
+
+  muralWash(ctx, w, h, d);
+
+  // 底层艺术线网：经纬线 + 放射线 + 菱格，先“织”后放主纹章
+  silkGround(ctx, w, h, tech);
+  circuitWeave(ctx, w, h, tech, d.icp || 'beian');
+  ribbonBundle(ctx, w, h, GOLD_DEEP, LINE, tech);
+
+  // 莲座先铺在纹章之后，花瓣和莲心可辨
+  lotusBloom(ctx, w / 2, 488, 196, {
+    petals: 14, color: GOLD_DEEP, alpha: 0.13, fillAlpha: 0.026, coreAlpha: 0.09
+  });
+
+  // 中央：飞天纹章作为底画原点
+  apsaraEmblem(ctx, w / 2, 488, 214, {
+    ink: INK, gold: GOLD_DEEP, tech,
+    alpha: 0.18, haloAlpha: 0.13, scarfAlpha: 0.20
+  });
+
+  // 电路环：正交走线 + 节点，明确压在纹章外圈
+  circuitRing(ctx, w / 2, 488, 246, { color: tech, alpha: 0.24, nodes: 20 });
+
+  // 两侧莲座：让莲纹在留白区也能被看到
+  lotusBloom(ctx, 118, 520, 48, {
+    petals: 10, color: GOLD_DEEP, alpha: 0.26, fillAlpha: 0.075, coreAlpha: 0.16
+  });
+  lotusBloom(ctx, w - 118, 520, 48, {
+    petals: 10, color: tech, alpha: 0.26, fillAlpha: 0.065, coreAlpha: 0.16
+  });
+  lotusBloom(ctx, w / 2, 842, 88, {
+    petals: 12, color: GOLD_DEEP, alpha: 0.14, fillAlpha: 0.03, coreAlpha: 0.09
+  });
+
+  // 上下边界：连续云带与电路接口，收住画面
+  cloudBand(ctx, 126, { alpha: 0.16, flip: 1 });
+  circuitFrieze(ctx, h - 116, 5, 'bottom', { color: tech, alpha: 0.24 });
+  cloudBand(ctx, h - 96, { alpha: 0.13, flip: -1 });
+}
+
 /**字段行*/
 function fieldRow(ctx, cn, en, value, gutter, y, maxW) {
-  const GAP = 26;
+  const GAP = 28;
   const MIN_RULE = 132;
   ctx.save();
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = INK;
-  ctx.font = font('', 19, F_CJK);
-  tracked(ctx, cn, gutter - GAP, y, 1.4, 'right');
+  ctx.globalAlpha = 0.88;
+  ctx.font = font(CJK_WEIGHT, 17, F_CJK);
+  tracked(ctx, cn, gutter - GAP, y, 1.1, 'right');
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 10, F_LATIN);
-  tracked(ctx, en.toUpperCase(), gutter - GAP, y + 15, 1.2, 'right');
+  ctx.globalAlpha = 0.72;
+  ctx.font = font('', 8.8, F_LATIN);
+  tracked(ctx, en.toUpperCase(), gutter - GAP, y + 14, 1.35, 'right');
+  ctx.globalAlpha = 1;
   ctx.fillStyle = INK;
-  fitFont(ctx, value, maxW, 22, 13, F_CJK, CJK_WEIGHT, 1);
-  const vw = trackedInk(ctx, value, gutter, y, 1, 'left', 'field:' + cn);
+  fitFont(ctx, value, maxW, 21.5, 12, F_CJK, CJK_WEIGHT, 0.8);
+  const vw = trackedInk(ctx, value, gutter, y, 0.8, 'left', 'field:' + cn);
   ctx.strokeStyle = LINE;
-  ctx.globalAlpha = 0.3;
-  ctx.lineWidth = 0.7;
+  ctx.globalAlpha = 0.19;
+  ctx.lineWidth = 0.65;
   ctx.beginPath();
   ctx.moveTo(gutter, y + 11);
-  ctx.lineTo(gutter + Math.min(maxW, Math.max(MIN_RULE, vw + 12)), y + 11);
+  ctx.lineTo(gutter + Math.min(maxW, Math.max(MIN_RULE, vw + 16)), y + 11);
   ctx.stroke();
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = GOLD_DEEP;
+  ctx.fillRect(gutter - 4, y + 15.5, 8, 0.7);
   ctx.restore();
 }
 
@@ -1030,7 +1933,8 @@ function fmtDate(v) {
 }
 
 const FIELD_KEYS = ['owner', 'ownerType', 'icp', 'auditDate', 'websiteName',
-  'domain', 'homepage', 'serviceContent', 'issuer', 'issueDate'];
+  'domain', 'homepage', 'serviceContent', 'issuer', 'issueDate',
+  'theme', 'grain', 'sealStyle'];
 function drawInkLayer(d, dash, scale) {
   const s = scale;
   const ink = document.createElement('canvas');
@@ -1039,56 +1943,80 @@ function drawInkLayer(d, dash, scale) {
   const ctx = ink.getContext('2d');
   ctx.setTransform(s, 0, 0, s, 0, 0);
   ctx.strokeStyle = LINE;
-  ctx.globalAlpha = 0.9;
-  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.94;
+  ctx.lineWidth = 1.15;
   ctx.strokeRect(30, 30, W - 60, H - 60);
   ctx.globalAlpha = 1;
+  foilRule(ctx, 23, 23, W - 23, 23, 0.8, 0.62);
+  foilRule(ctx, 23, H - 23, W - 23, H - 23, 0.8, 0.62);
+  foilRule(ctx, 23, 23, 23, H - 23, 0.8, 0.52);
+  foilRule(ctx, W - 23, 23, W - 23, H - 23, 0.8, 0.52);
   const bi = 50;
-  const band = { curves: 6, freq: 30, freq2: 47, iris: true, alpha: 0.55 };
-  guillocheBand(ctx, bi, bi, W - bi, bi, 12, band);
-  guillocheBand(ctx, bi, H - bi, W - bi, H - bi, 12, band);
-  guillocheBand(ctx, bi, bi, bi, H - bi, 12, band);
-  guillocheBand(ctx, W - bi, bi, W - bi, H - bi, 12, band);
+  const band = { curves: 8, freq: 30, freq2: 47, iris: true, alpha: 0.62, width: 0.52 };
+  guillocheBand(ctx, bi, bi, W - bi, bi, 11, band);
+  guillocheBand(ctx, bi, H - bi, W - bi, H - bi, 11, band);
+  guillocheBand(ctx, bi, bi, bi, H - bi, 11, band);
+  guillocheBand(ctx, W - bi, bi, W - bi, H - bi, 11, band);
 
   microtextFrame(ctx,
     'COMMEMORATIVE · NOT AN ADMINISTRATIVE LICENSE · VERIFY AT BEIAN.MIIT.GOV.CN',
-    38, 38, W - 76, H - 76, 4.6, 0.32);
+    38, 38, W - 76, H - 76, 4.6, 0.40);
   beveledRect(ctx, 70, 70, W - 140, H - 140, 6);
+  foilRule(ctx, 76, 76, W - 76, 76, 0.65, 0.54);
+  foilRule(ctx, 76, H - 76, W - 76, H - 76, 0.65, 0.54);
   const fs = 62;
   filigreeCorner(ctx, 76, 76, fs, 1, 1);
   filigreeCorner(ctx, W - 76, 76, fs, -1, 1);
   filigreeCorner(ctx, 76, H - 76, fs, 1, -1);
   filigreeCorner(ctx, W - 76, H - 76, fs, -1, -1);
-  rosette(ctx, W / 2, 116, 25, {
-    petals: 10, curves: 12, depth: 0.3, beat: 27,
-    color: GOLD_DEEP, alpha: 0.78, width: 0.6, inner: 0.3,
-  });
-  globeMark(ctx, W / 2, 116, 10.5);
+  crestMark(ctx, W / 2, 116, 25);
+
+  ctx.save();
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = font('', 8.2, F_LATIN);
+  tracked(ctx, 'PLATE 01 · COTTON RAG', 150, 111, 1.9, 'left');
+  tracked(ctx, 'INTAGLIO / FOIL / VERMILION', W - 150, 111, 1.55, 'right');
+  ctx.globalAlpha = 0.55;
+  ctx.font = font('', 7.5, F_LATIN);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(side < 0 ? 103 : W - 103, H / 2);
+    ctx.rotate(side < 0 ? -Math.PI / 2 : Math.PI / 2);
+    tracked(ctx, 'DIGITAL HERITAGE · PRIVATE COMMEMORATIVE EDITION', 0, 0, 2.15, 'center');
+    ctx.restore();
+  }
+  ctx.restore();
 
   ctx.textBaseline = 'alphabetic';
-  ctx.font = font(CJK_WEIGHT, 50, F_CJK);
-  const drawTitle = () => tracked(ctx, '网站备案信息证书', W / 2, 190, 15, 'center');
+  ctx.font = font(CJK_WEIGHT, 52, F_CJK);
+  const drawTitle = () => tracked(ctx, '网站备案信息证书', W / 2, 192, 13.5, 'center');
   misregText(ctx, drawTitle);
   ctx.fillStyle = INK;
-  trackedInk(ctx, '网站备案信息证书', W / 2, 190, 15, 'center', 'title');
+  trackedInk(ctx, '网站备案信息证书', W / 2, 192, 13.5, 'center', 'title');
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 15, F_LATIN);
-  tracked(ctx, 'CERTIFICATE OF WEBSITE FILING INFORMATION', W / 2, 220, 4.2, 'center');
-  ornamentDivider(ctx, W / 2, 246, 640);
+  ctx.font = font('', 14.5, F_LATIN);
+  tracked(ctx, 'CERTIFICATE OF WEBSITE FILING INFORMATION', W / 2, 221, 4.2, 'center');
+  ornamentDivider(ctx, W / 2, 247, 640);
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 15, F_CJK);
-  tracked(ctx, '兹载明下列网站之备案信息。备案号真实性以工业和信息化部备案系统公示为准',
-    W / 2, 282, 1, 'center');
+  ctx.font = font('', 14.5, F_CJK);
+  tracked(ctx, '兹载明下列网站备案信息，特制此证，以志数字足迹；公开备案状态以主管部门公示为准',
+    W / 2, 280, 0.8, 'center');
+  ctx.globalAlpha = 0.72;
+  ctx.font = font('', 8.2, F_LATIN);
+  tracked(ctx, 'A PRIVATE KEEPSAKE FOR A DIGITAL PRESENCE · CRAFTED IN THE BROWSER',
+    W / 2, 300, 1.9, 'center');
+  ctx.globalAlpha = 1;
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 11, F_LATIN);
-  tracked(ctx, 'ICP FILING NUMBER / 备案号', W / 2, 322, 2.6, 'center');
+  ctx.font = font('', 10.5, F_LATIN);
+  tracked(ctx, 'ICP FILING NUMBER / 备案号', W / 2, 324, 2.6, 'center');
   const icpText = dash(d.icp);
-  fitFont(ctx, icpText, 660, 45, 22, F_CJK, CJK_WEIGHT, 5);
+  fitFont(ctx, icpText, 690, 45, 22, F_CJK, CJK_WEIGHT, 5);
   const drawIcp = () => tracked(ctx, icpText, W / 2, 372, 5, 'center');
   misregText(ctx, drawIcp);
   ctx.fillStyle = INK;
   trackedInk(ctx, icpText, W / 2, 372, 5, 'center', 'icp');
   latheUnderline(ctx, W / 2, 390, 480);
+  foilRule(ctx, W / 2 - 116, 397, W / 2 + 116, 397, 0.8, 0.76);
 
   for (const dx of [-320, 320]) {
     rosette(ctx, W / 2 + dx, 360, 15, {
@@ -1098,19 +2026,29 @@ function drawInkLayer(d, dash, scale) {
   }
 
   /* ---------- 数据 ---------- */
-  ctx.save();
   const pX = 150, pY = 420, pW = W - 300, pH = 338;
+  securityPanel(ctx, pX, pY, pW, pH);
+  ctx.save();
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = font('', 8.2, F_LATIN);
+  tracked(ctx, 'REGISTRATION PARTICULARS · 登记事项', pX, 413, 1.6, 'left');
+  tracked(ctx, 'RECORD / 01', pX + pW, 413, 1.8, 'right');
   ctx.strokeStyle = GOLD_DEEP;
-  ctx.globalAlpha = 0.3;
+  ctx.globalAlpha = 0.34;
   ctx.lineWidth = 0.8;
   ctx.strokeRect(pX, pY, pW, pH);
   ctx.globalAlpha = 0.17;
   ctx.strokeRect(pX + 5, pY + 5, pW - 10, pH - 10);
+  ctx.fillStyle = GOLD;
+  ctx.globalAlpha = 0.75;
+  for (const [xx, yy] of [[pX, pY], [pX + pW, pY], [pX, pY + pH], [pX + pW, pY + pH]]) {
+    ctx.fillRect(xx - 1.6, yy - 1.6, 3.2, 3.2);
+  }
   ctx.restore();
 
   /* ---------- 字段 ---------- */
-  const L_GUT = 420, R_GUT = 930;
-  const L_MAX = 300, R_MAX = 240, FULL_MAX = 760;
+  const L_GUT = 410, R_GUT = 930;
+  const L_MAX = 310, R_MAX = 250, FULL_MAX = 790;
   const LH = 58;
   let y = 452;
 
@@ -1152,91 +2090,67 @@ function drawInkLayer(d, dash, scale) {
   ctx.stroke();
   ctx.restore();
 
-  /* ---------- 徽章 ---------- */
-  embossedSeal(ctx, 1128, 742, 78, d.issuer || 'ICP备案中心',
-    'Website Filing Record', null);
-  const mX = 246, mY = 778, mR = 60;
-  ctx.save();
-  ctx.strokeStyle = LINE;
-  ctx.globalAlpha = 0.42;
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  ctx.arc(mX, mY, mR, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 0.24;
-  ctx.beginPath();
-  ctx.arc(mX, mY, mR - 6, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-  rosette(ctx, mX, mY, mR * 0.9, {
-    petals: 13, curves: 11, depth: 0.15, beat: 31,
-    color: LINE, alpha: 0.4, width: 0.5, inner: 0.9,
-  });
-  rosette(ctx, mX, mY, mR * 0.64, {
-    petals: 11, curves: 9, depth: 0.19, beat: 23,
-    color: GOLD_DEEP, alpha: 0.46, width: 0.48, inner: 0.88,
-  });
-  rosette(ctx, mX, mY, mR * 0.36, {
-    petals: 7, curves: 8, depth: 0.24, beat: 17,
-    color: LINE, alpha: 0.4, width: 0.45, inner: 0.86,
-  });
-  ctx.save();
-  ctx.strokeStyle = GOLD_DEEP;
-  ctx.globalAlpha = 0.5;
-  ctx.lineWidth = 0.45;
-  ctx.beginPath();
-  ctx.arc(mX, mY, mR * 0.12, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-  globeMark(ctx, mX, mY, mR * 0.075);
+  /* ---------- 金箔徽章与朱砂纪念章 ---------- */
+  const serial = makeSerial(d.icp, d.owner, d.auditDate);
+  if (d.sealStyle !== 'none' && d.sealStyle !== 'vermilion') {
+    rosette(ctx, 246, 800, 75, {
+      petals: 13, curves: 12, depth: 0.12, beat: 31,
+      color: LINE, alpha: 0.18, width: 0.45, inner: 0.92,
+    });
+    embossedSeal(ctx, 246, 800, 59, d.issuer || 'ICP备案中心',
+      'Website Filing Record', null);
+  }
+  if (d.sealStyle !== 'none' && d.sealStyle !== 'gold') {
+    vermilionSeal(ctx, 1154, 801, 69, d.issuer || '网站备案信息中心', serial);
+  }
+
   /* ---------- 页脚 ---------- */
   ctx.save();
   ctx.textBaseline = 'alphabetic';
   ctx.strokeStyle = LINE;
-  ctx.globalAlpha = 0.22;
+  ctx.globalAlpha = 0.18;
   ctx.lineWidth = 0.6;
-  ctx.beginPath();
-  ctx.moveTo(300, 838);
-  ctx.lineTo(W - 300, 838);
-  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(390, 774); ctx.lineTo(W - 390, 774); ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 10, F_LATIN);
-  tracked(ctx, 'Anti-counterfeiting Code', W / 2, 866, 3.4, 'center');
+  ctx.font = font('', 9.2, F_LATIN);
+  tracked(ctx, 'ARCHIVE SERIAL · 典藏编号', W / 2, 791, 2.5, 'center');
   ctx.fillStyle = RED;
-  ctx.font = font('bold', 21, F_LATIN);
-  const serial = makeSerial(d.icp, d.owner, d.auditDate);
+  ctx.font = font('bold', 20, F_LATIN);
   const sw = trackedWidth(ctx, serial, 3);
-  trackedInk(ctx, serial, W / 2, 894, 3, 'center', 'serial');
+  trackedInk(ctx, serial, W / 2, 822, 3, 'center', 'serial');
   ctx.strokeStyle = RED;
-  ctx.globalAlpha = 0.4;
-  ctx.lineWidth = 0.8;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 0.7;
   for (const dir of [-1, 1]) {
-    const x0 = W / 2 + dir * (sw / 2 + 18);
-    ctx.beginPath();
-    ctx.moveTo(x0, 888);
-    ctx.lineTo(x0 + dir * 26, 888);
-    ctx.stroke();
+    const x0 = W / 2 + dir * (sw / 2 + 17);
+    ctx.beginPath(); ctx.moveTo(x0, 816); ctx.lineTo(x0 + dir * 25, 816); ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  archiveBarcode(ctx, serial, W / 2, 839, 218, 21);
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 10, F_LATIN);
-  tracked(ctx, 'DATE OF ISSUE', W - 190, 866, 2.4, 'right');
-  ctx.fillStyle = INK;
-  ctx.font = font(CJK_WEIGHT, 19, F_CJK);
-  tracked(ctx, fmtDate(d.issueDate || d.auditDate), W - 190, 894, 1.5, 'right');
-  ctx.fillStyle = INK_SOFT;
-  ctx.font = font('', 10, F_LATIN);
-  tracked(ctx, 'VERIFY AT', 190, 866, 2.4, 'left');
-  ctx.font = font('', 14, F_LATIN);
-  ctx.globalAlpha = 0.86;
-  tracked(ctx, 'beian.miit.gov.cn', 190, 892, 1.1, 'left');
+  ctx.font = font('', 7.4, F_LATIN);
+  tracked(ctx, 'LOCAL ARCHIVE IMPRESSION · COMMEMORATIVE EDITION', W / 2, 878, 1.6, 'center');
+  ctx.font = font('', 11.5, F_LATIN);
+  tracked(ctx, 'PUBLIC RECORD REFERENCE  ·  beian.miit.gov.cn', W / 2, 901, 1.05, 'center');
+
+  ctx.font = font('', 8.2, F_LATIN);
+  tracked(ctx, 'GILT ARCHIVE MEDALLION', 246, 883, 1.7, 'center');
+  ctx.globalAlpha = 0.74;
+  ctx.font = font('', 8.5, F_CJK);
+  tracked(ctx, '金属烫印 · 凹凸压纹', 246, 903, 1.2, 'center');
   ctx.globalAlpha = 1;
+  ctx.font = font('', 8.2, F_LATIN);
+  tracked(ctx, 'DATE OF ISSUE · 制表日期', 1154, 883, 1.45, 'center');
+  ctx.fillStyle = INK;
+  ctx.font = font(CJK_WEIGHT, 16.5, F_CJK);
+  tracked(ctx, fmtDate(d.issueDate || d.auditDate), 1154, 907, 1.1, 'center');
+
   ctx.fillStyle = INK_SOFT;
-  ctx.font = font(CJK_WEIGHT, 8.5, F_CJK);
-  ctx.globalAlpha = 0.6;
-  tracked(ctx, '本证书为纪念性文件，非行政许可凭证。备案信息以工业和信息化部备案系统公示为准',
-    W / 2, 924, 0.8, 'center');
+  ctx.font = font(CJK_WEIGHT, 8.2, F_CJK);
+  ctx.globalAlpha = 0.68;
+  tracked(ctx, '本证书为纪念性文件，非行政许可凭证；档案条痕仅作装饰。备案信息以工业和信息化部备案系统公示为准',
+    W / 2, 938, 0.65, 'center');
   ctx.restore();
   return ink;
 }
@@ -1247,6 +2161,9 @@ function renderCertificate(canvas, data, scale, opts) {
     d[k] = (data && data[k] != null ? String(data[k]).trim() : '');
   }
   const dash = (v) => v || '—';
+  applyPalette(d.theme || 'heritage');
+  const parsedGrain = Number(d.grain === '' ? 68 : d.grain);
+  const grain = Number.isFinite(parsedGrain) ? Math.max(0, Math.min(100, parsedGrain)) / 100 : 0.68;
   const s = scale || 1;
   canvas.width = Math.round(W * s);
   canvas.height = Math.round(H * s);
@@ -1255,12 +2172,12 @@ function renderCertificate(canvas, data, scale, opts) {
   ctx.clearRect(0, 0, W, H);
   const paper = ctx.createLinearGradient(0, 0, W * 0.35, H);
   paper.addColorStop(0, PAPER_A);
-  paper.addColorStop(0.5, '#fbf8f0');
+  paper.addColorStop(0.46, PAPER_A);
   paper.addColorStop(1, PAPER_B);
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, W, H);
   ctx.save();
-  ctx.globalAlpha = 0.05;
+  ctx.globalAlpha = 0.035;
   const iris = ctx.createLinearGradient(0, 0, W, H * 0.5);
   iris.addColorStop(0.00, '#9fb8d8');
   iris.addColorStop(0.28, '#d9c9a0');
@@ -1271,14 +2188,15 @@ function renderCertificate(canvas, data, scale, opts) {
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
   laidLines(ctx, W, H);
-  paperFiber(ctx, W, H, 0.3);
-  foxing(ctx, W, H);
+  paperFiber(ctx, W, H, 0.12 + grain * 0.30);
+  foxing(ctx, W, H, grain);
   cockling(ctx, W, H);
   trueWatermark(ctx, W / 2, H / 2 + 20, 190);
   engravedField(ctx, W, H);
-  rosette(ctx, W / 2, H / 2 + 30, 320, {
+  if (o.mural !== false) muralBackground(ctx, W, H, d);
+  rosette(ctx, W / 2, H / 2 + 30, 300, {
     petals: 15, curves: 24, depth: 0.22, beat: 37,
-    color: LINE, alpha: 0.07, width: 0.5, inner: 0.24,
+    color: LINE, alpha: 0.045, width: 0.5, inner: 0.24,
   });
   if (d.icp) {
     tiledWatermark(ctx, d.icp, W, H, { angle: -18, size: 15, alpha: 0.030, rowGap: 56 });
@@ -1304,7 +2222,7 @@ function renderCertificate(canvas, data, scale, opts) {
     const lit = reliefFromInk(src, 1);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = 0.30;
     ctx.drawImage(lit, 0, 0, canvas.width, canvas.height);
     ctx.restore();
   }
@@ -1312,7 +2230,7 @@ function renderCertificate(canvas, data, scale, opts) {
   /* ---------- Ending ---------- */
   ctx.save();
   ctx.setTransform(s, 0, 0, s, 0, 0);
-  paperFiber(ctx, W, H, 0.14);
+  paperFiber(ctx, W, H, 0.045 + grain * 0.105);
   plateMark(ctx, 44, 44, W - 88, H - 88);
   vignette(ctx, W, H);
   ctx.restore();
@@ -1320,31 +2238,47 @@ function renderCertificate(canvas, data, scale, opts) {
   return canvas;
 }
 
-/** export(3x) */
-function exportPNG(d) {
+/** 高清 PNG 导出 */
+function exportPNG(d, scale) {
+  const requested = Number(scale || 3);
+  const outScale = [2, 3, 4].includes(requested) ? requested : 3;
   const off = document.createElement('canvas');
-  loader.show('导出证书中...');
+  loader.show('正在印制高清证书…');
   let progress = 0;
   const progressInterval = setInterval(() => {
-    if (progress < 85) {
+    if (progress < 82) {
       progress += Math.random() * 3 + 1;
-      progress = Math.min(85, progress);
-      loader.progress(Math.round(progress));
+      loader.progress(Math.round(Math.min(82, progress)));
     }
-  }, 50);
+  }, 60);
   requestAnimationFrame(() => {
     setTimeout(() => {
-      renderCertificate(off, d, 3, { relief: true });
-      clearInterval(progressInterval);
-      loader.progress(100);
-      loader.text('导出完成');
-      setTimeout(() => {
-        const a = document.createElement('a');
-        a.download = `ICP备案证书-${(d.domain || 'certificate').replace(/[^\w.-]/g, '_')}.png`;
-        a.href = off.toDataURL('image/png');
-        a.click();
-        loader.hide();
-      }, 400);
+      try {
+        renderCertificate(off, d, outScale, { relief: true });
+        loader.progress(92);
+        off.toBlob((blob) => {
+          clearInterval(progressInterval);
+          if (!blob) {
+            loader.text('导出失败，请重试');
+            setTimeout(() => loader.hide(), 1000);
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.download = `ICP备案证书-${(d.domain || 'certificate').replace(/[^\w.-]/g, '_')}-${outScale}x.png`;
+          a.href = url;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          loader.progress(100);
+          loader.text(`${off.width} × ${off.height} · 导出完成`);
+          setTimeout(() => loader.hide(), 450);
+        }, 'image/png');
+      } catch (err) {
+        clearInterval(progressInterval);
+        console.error('Certificate export failed:', err);
+        loader.text('导出失败，请降低倍率后重试');
+        setTimeout(() => loader.hide(), 1400);
+      }
     }, 100);
   });
 }

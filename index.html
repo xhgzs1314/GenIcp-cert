@@ -210,81 +210,289 @@
     body.loading-active {
       overflow: hidden;
     }
+
+    :root {
+      --studio-bg: #0a1015;
+      --studio-panel: rgba(20, 28, 34, .94);
+      --studio-line: rgba(170, 186, 190, .13);
+      --studio-gold: #c3a464;
+      --studio-gold-bright: #e0c485;
+      --studio-text: #e8e5dc;
+      --studio-muted: #8d9ba1;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--studio-bg); }
+    body {
+      margin: 0;
+      color: var(--studio-text);
+      background:
+        radial-gradient(ellipse at 75% -10%, rgba(70, 93, 96, .18), transparent 43%),
+        radial-gradient(ellipse at 0% 75%, rgba(104, 79, 43, .08), transparent 38%),
+        var(--studio-bg);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .studio-app { position: relative; max-width: 1720px; margin: 0 auto; padding: 28px 32px 22px; }
+    .studio-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 0 2px 25px; margin-bottom: 24px; border-bottom: 1px solid var(--studio-line);
+    }
+    .brand { display: flex; align-items: center; gap: 17px; min-width: 0; }
+    .brand-mark {
+      position: relative; flex: 0 0 auto; width: 54px; height: 64px;
+      display: grid; place-items: center; color: var(--studio-gold-bright);
+      border: 1px solid rgba(195, 164, 100, .55); border-radius: 27px 27px 5px 5px;
+      box-shadow: inset 0 0 0 4px var(--studio-bg), inset 0 0 0 5px rgba(195, 164, 100, .16);
+      font-family: "Trajan Pro", Georgia, serif; font-size: 14px; letter-spacing: .08em;
+    }
+    .brand-mark::after {
+      content: ""; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--studio-gold), transparent);
+    }
+    .brand-eyebrow, .section-eyebrow {
+      color: var(--studio-gold); font-family: "Trajan Pro", Georgia, serif;
+      font-size: 9px; letter-spacing: .25em; text-transform: uppercase;
+    }
+    .brand h1 {
+      margin: 5px 0 4px; font-family: "HYDaSongJ", "Songti SC", serif;
+      font-size: 27px; font-weight: 400; letter-spacing: .09em; line-height: 1.2;
+    }
+    .brand h1 em { color: var(--studio-gold-bright); font-style: normal; }
+    .brand p { margin: 0; color: var(--studio-muted); font-size: 12px; letter-spacing: .025em; }
+    .header-actions { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; }
+    .local-pill {
+      display: flex; align-items: center; gap: 7px; color: #91a39d; font-size: 10px;
+      letter-spacing: .12em; white-space: nowrap;
+    }
+    .local-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #7a9f8c; box-shadow: 0 0 8px #7a9f8c66; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 1px solid #d0b477; border-radius: 7px; padding: 11px 17px;
+      color: #182027; background: linear-gradient(135deg, #e0c586, #b99959);
+      box-shadow: 0 5px 18px rgba(176, 141, 74, .12), inset 0 1px rgba(255, 255, 255, .38);
+      font-size: 13px; font-weight: 650; letter-spacing: .035em; cursor: pointer;
+      transition: transform .18s, filter .18s, box-shadow .18s;
+    }
+    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(176, 141, 74, .2); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary svg, .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+    .workspace-grid { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .editor-panel, .preview-panel {
+      border: 1px solid var(--studio-line); border-radius: 13px; background: var(--studio-panel);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, .16); overflow: hidden;
+    }
+    .editor-panel { position: sticky; top: 20px; }
+    .panel-section { padding: 21px 22px; border-bottom: 1px solid var(--studio-line); }
+    .panel-section:last-child { border-bottom: 0; }
+    .section-heading { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+    .section-index { color: var(--studio-gold); font-family: "Trajan Pro", serif; font-size: 11px; }
+    .section-heading h2 { margin: 0; font-size: 14px; font-weight: 550; letter-spacing: .08em; }
+    .section-heading .section-eyebrow { margin-left: auto; color: #66767d; font-size: 7px; letter-spacing: .18em; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+    .span-2 { grid-column: span 2; }
+    .fld {
+      width: 100%; min-height: 39px; background: #10181e; border: 1px solid #2a373f;
+      color: #e2e5e2; border-radius: 6px; padding: 9px 11px; font-size: 13px; outline: none;
+      transition: border-color .16s, box-shadow .16s, background .16s;
+    }
+    .fld:hover { border-color: #3a494f; }
+    .fld:focus { border-color: #b99a5e; background: #121b21; box-shadow: 0 0 0 3px rgba(185, 154, 94, .11); }
+    .fld.warn { border-color: #a1543a; }
+    textarea.fld { line-height: 1.65; }
+    select.fld { color-scheme: dark; cursor: pointer; }
+    input[type="date"].fld { color-scheme: dark; }
+    .lbl {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11px; letter-spacing: .045em; color: #9eaaae; margin-bottom: 6px;
+    }
+    .lbl small { color: #5f7078; font-size: 9px; letter-spacing: .02em; }
+    .field-note { margin: 6px 0 0; color: #687981; font-size: 10px; line-height: 1.5; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-card {
+      min-width: 0; padding: 5px 5px 8px; color: #8d9ba1; background: #11191f;
+      border: 1px solid #29363d; border-radius: 7px; cursor: pointer; transition: .18s;
+    }
+    .theme-card:hover { border-color: #57625f; color: #d8ddd8; }
+    .theme-card.is-active { border-color: #b99a5e; color: #e2c788; box-shadow: 0 0 0 1px rgba(185, 154, 94, .14); }
+    .theme-swatch {
+      position: relative; display: block; height: 40px; margin-bottom: 7px; overflow: hidden;
+      border-radius: 3px; background: #f2ebda; box-shadow: inset 0 0 8px rgba(70, 50, 25, .12);
+    }
+    .theme-swatch::before, .theme-swatch::after { content: ""; position: absolute; left: 8px; right: 8px; }
+    .theme-swatch::before { top: 9px; height: 5px; border-top: 1px solid var(--swatch); border-bottom: 1px solid var(--swatch); }
+    .theme-swatch::after { top: 23px; height: 1px; background: var(--swatch); box-shadow: 0 5px 0 rgba(180, 139, 60, .65); }
+    .theme-card[data-theme-value="verdant"] .theme-swatch { --swatch: #376257; background: #eeecdc; }
+    .theme-card[data-theme-value="aubergine"] .theme-swatch { --swatch: #70515b; background: #f2e6d8; }
+    .theme-card[data-theme-value="heritage"] .theme-swatch { --swatch: #31536b; }
+    .theme-card b { display: block; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+    .craft-row { margin-top: 16px; }
+    .range-wrap { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { flex: 1; height: 3px; accent-color: #c1a262; cursor: pointer; }
+    .range-value { min-width: 42px; color: #c9b27d; font-family: "Trajan Pro", serif; font-size: 11px; text-align: right; }
+    .generate-btn { width: 100%; margin-top: 18px; padding: 12px 16px; }
+    .shortcut-note { margin: 10px 0 0; color: #62737b; font-size: 10px; text-align: center; }
+    kbd { padding: 1px 4px; border: 1px solid #34434a; border-radius: 3px; color: #829299; font-family: inherit; font-size: 9px; }
+
+    .preview-panel { min-width: 0; background: #141d23; }
+    .preview-toolbar {
+      min-height: 57px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 17px; border-bottom: 1px solid var(--studio-line); background: rgba(19, 28, 34, .96);
+    }
+    .preview-state { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .status-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: #9eb59d; box-shadow: 0 0 0 4px rgba(158, 181, 157, .07); }
+    .preview-state strong { font-size: 12px; font-weight: 550; letter-spacing: .06em; }
+    .preview-state span { color: #71828a; font-size: 10px; white-space: nowrap; }
+    .preview-tools { display: flex; align-items: center; gap: 5px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px;
+      padding: 0 7px; color: #91a0a5; background: transparent; border: 1px solid transparent;
+      border-radius: 5px; cursor: pointer; transition: .16s;
+    }
+    .icon-btn:hover { color: #e0c485; border-color: #3b4647; background: #1a252b; }
+    .zoom-value { min-width: 42px; color: #87969c; font-family: "Trajan Pro", serif; font-size: 9px; text-align: center; }
+    .tool-separator { width: 1px; height: 18px; margin: 0 5px; background: var(--studio-line); }
+    .preview-stage {
+      position: relative; min-height: 540px; padding: 34px; overflow: auto;
+      background:
+        linear-gradient(rgba(255,255,255,.012) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.012) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 20%, #253238 0%, #172228 55%, #111a20 100%);
+      background-size: 24px 24px, 24px 24px, auto;
+    }
+    .canvas-mat {
+      position: relative; width: 100%; margin: 0 auto; line-height: 0;
+      filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .34)); transition: width .2s ease;
+    }
+    .canvas-mat::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 250, 230, .2), inset 0 0 18px rgba(69, 48, 21, .1);
+    }
+    #certificate { display: block; width: 100%; height: auto; border-radius: 1px; }
+    .preview-footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      min-height: 58px; padding: 11px 17px; border-top: 1px solid var(--studio-line); background: #131c22;
+    }
+    .material-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .material-tag { padding: 4px 7px; color: #829197; border: 1px solid #2d3a40; border-radius: 4px; font-size: 9px; letter-spacing: .04em; }
+    .export-options { display: flex; align-items: center; gap: 9px; color: #7f8f96; font-size: 10px; }
+    .export-options select { min-height: 30px; width: auto; padding: 4px 25px 4px 8px; font-size: 10px; }
+    .resolution { color: #b7a474; font-family: "Trajan Pro", serif; font-size: 9px; letter-spacing: .04em; }
+    .studio-footer { display: flex; justify-content: space-between; gap: 16px; padding: 17px 3px 0; color: #5d6e76; font-size: 10px; line-height: 1.6; }
+    .studio-footer span:last-child { font-family: "Trajan Pro", serif; letter-spacing: .12em; white-space: nowrap; }
+
+    .preview-panel:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; background: #111a20; }
+    .preview-panel:fullscreen .preview-stage { flex: 1; display: grid; align-items: center; min-height: 0; }
+    .preview-panel:fullscreen .canvas-mat { width: min(100%, 1414px); }
+
+    @media (max-width: 1200px) {
+      .studio-app { padding: 22px; }
+      .workspace-grid { grid-template-columns: 350px minmax(0, 1fr); gap: 18px; }
+      .preview-stage { padding: 22px; }
+      .local-pill { display: none; }
+    }
+    @media (max-width: 940px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .editor-panel { position: static; }
+      .panel-section { padding: 20px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preview-stage { min-height: 0; }
+    }
+    @media (max-width: 580px) {
+      .studio-app { padding: 16px 12px; }
+      .studio-header { align-items: flex-start; padding-bottom: 18px; margin-bottom: 16px; }
+      .brand-mark { width: 43px; height: 51px; font-size: 11px; }
+      .brand h1 { font-size: 21px; }
+      .brand-eyebrow { font-size: 7px; }
+      .brand p { display: none; }
+      .header-actions .btn-primary { width: 42px; height: 42px; padding: 0; }
+      .header-actions .btn-primary span { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
+      .preview-toolbar { padding: 9px 10px; }
+      .preview-state span { display: none; }
+      .preview-stage { padding: 12px; }
+      .material-list { display: none; }
+      .preview-footer { justify-content: center; }
+      .studio-footer { display: block; text-align: center; }
+      .studio-footer span:last-child { display: block; margin-top: 5px; }
+    }
   </style>
 </head>
-<div id="loader" class="beian-loader" role="status" aria-live="polite">
-  <div class="ring-alt"></div>
-  <span class="label">证书生成中</span>
-  <div class="progress-track">
-    <div class="progress-bar" id="progressBar"></div>
+<body>
+  <div id="loader" class="beian-loader" role="status" aria-live="polite">
+    <div class="ring-alt"></div>
+    <span class="label">证书生成中</span>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
   </div>
-</div>
 
-<body class="bg-slate-950 text-slate-200 min-h-screen">
-  <div class="max-w-[1600px] mx-auto px-6 py-7">
-    <header class="mb-6 flex items-end justify-between flex-wrap gap-3">
-      <div>
-        <h1 class="text-2xl font-semibold tracking-wide text-slate-100">ICP备案证书生成</h1>
-        <p class="text-sm text-slate-400 mt-1">
-          仅作纪念意义展示！备案信息一律以 beian.miit.gov.cn 公示为准
-        </p>
+  <div class="studio-app">
+    <header class="studio-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">ICP</div>
+        <div>
+          <div class="brand-eyebrow">Digital Heritage Atelier</div>
+          <h1>备案证书</em></h1>
+          <p>珍藏数字坐标</p>
+        </div>
       </div>
-      <button id="btnExport"
-        class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold text-sm px-4 py-2 rounded transition-colors">
-        导出(PNG)
-      </button>
+      <div class="header-actions">
+        <div class="local-pill">LOCAL CANVAS · 本地生成</div>
+        <button id="btnExport" class="btn-primary" type="button" title="导出高清 PNG（Ctrl+S）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4"/></svg>
+          <span>导出高清 PNG</span>
+        </button>
+      </div>
     </header>
 
-    <div class="grid grid-cols-1 xl:grid-cols-[380px_1fr] gap-6 items-start">
-      <section class="bg-slate-900 border border-slate-800 rounded-lg p-5">
-        <div class="grid grid-cols-1 gap-3.5">
-          <div>
-            <label class="lbl" for="icp">ICP备案号 <span class="text-amber-500/80"></span></label>
-            <input id="icp" class="fld" value="京ICP备20260801号-1">
-            <p id="icpHint" class="text-[11px] text-slate-500 mt-1.5"></p>
+    <main class="workspace-grid">
+      <aside class="editor-panel">
+        <section class="panel-section">
+          <div class="section-heading">
+            <span class="section-index">01</span><h2>登记信息</h2><span class="section-eyebrow">Registration</span>
           </div>
-          <div>
-            <label class="lbl" for="owner">主办单位名称</label>
-            <input id="owner" class="fld" value="烽火棋工作室">
-          </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="form-grid">
+            <div class="span-2">
+              <label class="lbl" for="icp">ICP 备案号 <small>FILING NUMBER</small></label>
+              <input id="icp" class="fld" value="京ICP备20260801号-1" maxlength="24" autocomplete="off">
+              <p id="icpHint" class="field-note"></p>
+            </div>
+            <div class="span-2">
+              <label class="lbl" for="owner">主办单位名称 <small>SPONSOR</small></label>
+              <input id="owner" class="fld" value="烽火棋工作室" maxlength="48">
+            </div>
             <div>
-              <label class="lbl" for="ownerType">主办单位性质</label>
+              <label class="lbl" for="ownerType">单位性质</label>
               <select id="ownerType" class="fld">
-                <option>企业</option>
-                <option>个人</option>
-                <option>事业单位</option>
-                <option>社会团体</option>
-                <option>民办非企业单位</option>
-                <option>其他组织</option>
+                <option>企业</option><option>个人</option><option>事业单位</option>
+                <option>社会团体</option><option>民办非企业单位</option><option>其他组织</option>
               </select>
             </div>
             <div>
               <label class="lbl" for="auditDate">审核通过日期</label>
               <input id="auditDate" type="date" class="fld" value="2026-08-01">
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="lbl" for="websiteName">网站名称</label>
-              <input id="websiteName" class="fld" value="烽火棋">
+              <input id="websiteName" class="fld" value="烽火棋" maxlength="36">
             </div>
             <div>
               <label class="lbl" for="domain">网站域名</label>
-              <input id="domain" class="fld" value="fenghuo-chess.com">
+              <input id="domain" class="fld" value="fenghuo-chess.com" maxlength="64" autocomplete="off">
             </div>
-          </div>
-          <div>
-            <label class="lbl" for="homepage">网站首页网址</label>
-            <input id="homepage" class="fld" value="https://www.fenghuo-chess.com">
-          </div>
-          <div>
-            <label class="lbl" for="serviceContent">服务内容（MAX: 3 lines）</label>
-            <textarea id="serviceContent" rows="2" class="fld resize-none">在线棋类对战与赛事信息展示</textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
+            <div class="span-2">
+              <label class="lbl" for="homepage">网站首页网址 <small>HOMEPAGE</small></label>
+              <input id="homepage" class="fld" value="https://www.fenghuo-chess.com" maxlength="120" autocomplete="off">
+            </div>
+            <div class="span-2">
+              <label class="lbl" for="serviceContent">服务内容 <small>最多呈现 3 行</small></label>
+              <textarea id="serviceContent" rows="2" class="fld resize-none" maxlength="180">在线棋类对战与赛事信息展示</textarea>
+            </div>
             <div>
-              <label class="lbl" for="issuer">徽章弧排字</label>
+              <label class="lbl" for="issuer">印章弧排字</label>
               <input id="issuer" class="fld" value="网站备案信息中心" maxlength="14">
             </div>
             <div>
@@ -292,20 +500,91 @@
               <input id="issueDate" type="date" class="fld" value="2026-08-01">
             </div>
           </div>
-        </div>
-        <button id="btnGenerate"
-          class="w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold text-sm py-2.5 rounded transition-colors mt-2">
-          ✦ 生成证书
-        </button>
-        <p class="text-[11px] text-slate-500 mt-2 text-center">
-          修改信息后点击按钮刷新证书预览
-        </p>
-      </section>
+        </section>
 
-      <section class="preview-shell border border-slate-800 rounded-lg p-6 overflow-auto">
-        <canvas id="certificate" class="rounded"></canvas>
+        <section class="panel-section">
+          <div class="section-heading">
+            <span class="section-index">02</span><h2>工艺与材质</h2><span class="section-eyebrow">Craft & Finish</span>
+          </div>
+          <label class="lbl">典藏配色 <small>INK & FOIL</small></label>
+          <input type="hidden" id="theme" value="heritage">
+          <div class="theme-grid" role="group" aria-label="典藏配色">
+            <button class="theme-card is-active" type="button" data-theme-value="heritage" aria-pressed="true">
+              <span class="theme-swatch"></span><b>典藏蓝金</b>
+            </button>
+            <button class="theme-card" type="button" data-theme-value="verdant" aria-pressed="false">
+              <span class="theme-swatch"></span><b>墨绿鎏金</b>
+            </button>
+            <button class="theme-card" type="button" data-theme-value="aubergine" aria-pressed="false">
+              <span class="theme-swatch"></span><b>紫檀赤金</b>
+            </button>
+          </div>
+          <div class="craft-row">
+            <label class="lbl" for="grain">棉纸肌理 <small>COTTON RAG</small></label>
+            <div class="range-wrap">
+              <input id="grain" type="range" min="0" max="100" value="68" step="1">
+              <output id="grainValue" class="range-value" for="grain">68%</output>
+            </div>
+          </div>
+          <div class="craft-row">
+            <label class="lbl" for="sealStyle">盖印组合 <small>IMPRESSION</small></label>
+            <select id="sealStyle" class="fld">
+              <option value="full">朱砂印章 + 烫金徽章</option>
+              <option value="vermilion">仅朱砂纪念章</option>
+              <option value="gold">仅烫金典藏徽章</option>
+              <option value="none">纯净无盖印</option>
+            </select>
+          </div>
+          <button id="btnGenerate" class="btn-primary generate-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>
+            精制证书
+          </button>
+          <p class="shortcut-note">输入后自动重绘 · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 立即生成</p>
+        </section>
+      </aside>
+
+      <section id="previewPanel" class="preview-panel">
+        <div class="preview-toolbar">
+          <div class="preview-state">
+            <i class="status-dot" aria-hidden="true"></i><strong>证书预览</strong>
+            <span id="previewStatus" role="status">正在准备字体与纸纹…</span>
+          </div>
+          <div class="preview-tools">
+            <button id="btnZoomOut" class="icon-btn" type="button" title="缩小">−</button>
+            <button id="btnZoomReset" class="zoom-value icon-btn" type="button" title="适配预览">100%</button>
+            <button id="btnZoomIn" class="icon-btn" type="button" title="放大以检查纹理">+</button>
+            <span class="tool-separator"></span>
+            <button id="btnFullscreen" class="icon-btn" type="button" title="全屏鉴赏">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="previewStage" class="preview-stage">
+          <div id="canvasMat" class="canvas-mat">
+            <canvas id="certificate" aria-label="ICP 备案纪念证书 Canvas 预览"></canvas>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <div class="material-list" aria-label="证书工艺">
+            <span class="material-tag">棉浆纤维纸</span><span class="material-tag">飞天云气</span>
+            <span class="material-tag">数字丝路</span><span class="material-tag">金属箔压印</span>
+            <span class="material-tag">做旧朱砂章</span><span class="material-tag">微缩文字</span>
+          </div>
+          <div class="export-options">
+            <label for="exportScale">导出倍率</label>
+            <select id="exportScale" class="fld">
+              <option value="2">2× 高清</option><option value="3" selected>3× 印刷</option><option value="4">4× 超清</option>
+            </select>
+            <span id="resolutionLabel" class="resolution">4242 × 3000</span>
+          </div>
+        </div>
       </section>
-    </div>
+    </main>
+
+    <footer class="studio-footer">
+      <span>仅作纪念与展示，非行政许可凭证；备案信息以 beian.miit.gov.cn 公示为准。所有数据仅在当前浏览器处理。</span>
+      <span>CANVAS ATELIER · EDITION</span>
+    </footer>
   </div>
   <script>
     const loader = (function () {
@@ -380,12 +659,18 @@
   <script src="certificate.js"></script>
   <script>
     const canvas = document.getElementById('certificate');
-    const previewScale = Math.min(2, window.devicePixelRatio || 1);
+    const previewScale = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+    const previewStatus = document.getElementById('previewStatus');
     const ICP_RE = /^(京|津|沪|渝|冀|晋|蒙|辽|吉|黑|苏|浙|皖|闽|赣|鲁|豫|鄂|湘|粤|桂|琼|川|蜀|贵|黔|云|滇|藏|陕|甘|青|宁|新)ICP备\d{8,11}号(-\d{1,3})?$/;
+    let drawTimer = 0;
+    let zoom = 1;
 
     function collect() {
       const d = {};
-      for (const k of FIELD_KEYS) d[k] = document.getElementById(k).value.trim();
+      for (const k of FIELD_KEYS) {
+        const el = document.getElementById(k);
+        d[k] = el ? el.value.trim() : '';
+      }
       return d;
     }
 
@@ -395,23 +680,100 @@
       const v = el.value.trim();
       const ok = ICP_RE.test(v);
       el.classList.toggle('warn', v !== '' && !ok);
-      hint.textContent = !v ? '' : ok ? '' : '格式不符：应为「省份简称 + ICP备 + 8~11位数字 + 号」，可带 -1 网站序号';
-      hint.className = 'text-[11px] mt-1.5 ' + (ok ? 'text-slate-500' : 'text-amber-600/90');
+      hint.textContent = !v || ok ? '' : '格式应为「省份简称 + ICP备 + 8~11位数字 + 号」，可带 -1 网站序号';
+      hint.style.color = ok ? '' : '#c98965';
+      return ok;
     }
-    function draw(relief) {
+
+    function draw(relief = true) {
+      clearTimeout(drawTimer);
       checkIcp();
-      renderCertificate(canvas, collect(), previewScale, { relief: !!relief });
+      try {
+        renderCertificate(canvas, collect(), previewScale, { relief: !!relief });
+        canvas.dataset.rendered = 'true';
+        previewStatus.textContent = '已同步 · 1414 × 1000 原始画布';
+        return true;
+      } catch (err) {
+        console.error('Certificate render failed:', err);
+        previewStatus.textContent = '绘制失败，请检查输入后重试';
+        return false;
+      }
     }
-    document.getElementById('btnGenerate').addEventListener('click', () => {
-      loader.show('证书生成中');
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          draw(true);
-          loader.hide();
-        }, 300);
+
+    function scheduleDraw() {
+      clearTimeout(drawTimer);
+      previewStatus.textContent = '正在排印…';
+      drawTimer = setTimeout(() => draw(true), 220);
+    }
+
+    function updateCraftControls() {
+      const grain = document.getElementById('grain');
+      document.getElementById('grainValue').textContent = grain.value + '%';
+      const scale = Number(document.getElementById('exportScale').value);
+      document.getElementById('resolutionLabel').textContent = `${1414 * scale} × ${1000 * scale}`;
+    }
+
+    for (const k of FIELD_KEYS) {
+      const el = document.getElementById(k);
+      if (!el || k === 'theme') continue;
+      el.addEventListener('input', scheduleDraw);
+      el.addEventListener('change', scheduleDraw);
+    }
+    document.getElementById('icp').addEventListener('input', checkIcp);
+    document.getElementById('grain').addEventListener('input', updateCraftControls);
+    document.getElementById('exportScale').addEventListener('change', updateCraftControls);
+
+    document.querySelectorAll('[data-theme-value]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.getElementById('theme').value = button.dataset.themeValue;
+        document.querySelectorAll('[data-theme-value]').forEach((item) => {
+          const active = item === button;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+        scheduleDraw();
       });
     });
-    document.getElementById('btnExport').onclick = () => exportPNG(collect());
+
+    function applyZoom() {
+      document.getElementById('canvasMat').style.width = `${Math.round(zoom * 100)}%`;
+      document.getElementById('btnZoomReset').textContent = `${Math.round(zoom * 100)}%`;
+    }
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      zoom = Math.max(0.6, zoom - 0.1); applyZoom();
+    });
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      zoom = Math.min(1.6, zoom + 0.1); applyZoom();
+    });
+    document.getElementById('btnZoomReset').addEventListener('click', () => { zoom = 1; applyZoom(); });
+    document.getElementById('btnFullscreen').addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.getElementById('previewPanel').requestFullscreen();
+      } catch (err) {
+        previewStatus.textContent = '当前浏览器未允许全屏，可使用缩放查看细节';
+      }
+    });
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      loader.show('正在施加烫金与压印…');
+      requestAnimationFrame(() => setTimeout(() => {
+        draw(true);
+        loader.hide();
+      }, 120));
+    });
+    document.getElementById('btnExport').addEventListener('click', () => {
+      exportPNG(collect(), Number(document.getElementById('exportScale').value));
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault(); document.getElementById('btnGenerate').click();
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault(); document.getElementById('btnExport').click();
+      }
+    });
+
     function fontsReady() {
       if (!document.fonts || !document.fonts.load) return Promise.resolve();
       return Promise.all([
@@ -420,7 +782,13 @@
         document.fonts.load('400 46px "HYDaSongJ"'),
       ]).then(() => document.fonts.ready);
     }
-    fontsReady().then(() => draw(true));
+    fontsReady().catch((err) => console.warn('Custom fonts unavailable; using fallback fonts.', err))
+      .then(() => {
+        updateCraftControls();
+        applyZoom();
+        draw(true);
+      });
+    window.__certApp = { draw, collect, canvas };
   </script>
 </body>
 
